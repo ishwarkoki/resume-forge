@@ -60,16 +60,23 @@ jobs:
         env:
           PROD_URL: ${{ vars.PROD_URL }}
         run: |
-          set -euo pipefail
-          test -n "$PROD_URL" || { echo "::error::Set repository variable PROD_URL"; exit 1; }
-          for i in 1 2 3 4 5; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$PROD_URL/") && [ "$code" = 200 ] && break
-            sleep 6
+          set -uo pipefail
+          url="$(printf '%s' "$PROD_URL" | tr -d '[:space:]')"; url="${url%/}"
+          test -n "$url" || { echo "::error::Set repository variable PROD_URL"; exit 1; }
+          echo "Smoke testing: $url"
+          # A brand-new workers.dev subdomain can take a few minutes to resolve: retry for ~3 min.
+          ok=0
+          for i in $(seq 1 18); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$url/" 2>curl.err) || true
+            echo "attempt $i: HTTP $code $(tr -d '\n' < curl.err)"
+            [ "$code" = 200 ] && { ok=1; break; }
+            sleep 10
           done
-          [ "$code" = 200 ] || { echo "::error::Home returned $code"; exit 1; }
-          curl -sI "$PROD_URL/" | grep -iq '^content-security-policy:' || { echo "::error::CSP header missing"; exit 1; }
-          [ "$(curl -s -o /dev/null -w '%{http_code}' "$PROD_URL/some/spa/route")" = 200 ] || { echo "::error::SPA fallback broken"; exit 1; }
-          curl -s "$PROD_URL/" | grep -q '<div id="root">' || { echo "::error::App shell missing"; exit 1; }
+          [ "$ok" = 1 ] || { echo "::error::$url never returned 200 (last: $code)"; exit 1; }
+          curl -sI --max-time 15 "$url/" | grep -iq '^content-security-policy:' || { echo "::error::CSP header missing"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url/some/spa/route")" = 200 ] || { echo "::error::SPA fallback broken"; exit 1; }
+          curl -s --max-time 15 "$url/" | grep -q '<div id="root">' || { echo "::error::App shell missing"; exit 1; }
+          echo "Smoke test passed"
       - name: Roll back on failure
         if: failure() && steps.smoke.conclusion == 'failure'
         working-directory: apps/web
