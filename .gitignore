@@ -14,3 +14,9 @@ applications/
 *.aux
 *.log
 *.out
+
+# Claude Code: personal/local state and third-party skills (reinstall via skills-lock.json)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/skills/impeccable/
+.agents/

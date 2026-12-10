@@ -119,6 +119,16 @@ export async function mockLlm(
 }
 
 export async function expectNoA11yViolations(page: Page): Promise<void> {
+  // Axe samples colours at call time: let finite entry animations (fade/rise) settle first,
+  // otherwise text mid-fade reads as low contrast and the check is flaky across browsers.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .exclude("[data-sonner-toaster]")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
