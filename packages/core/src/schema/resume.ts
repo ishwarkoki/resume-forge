@@ -64,7 +64,13 @@ export const JobSchema = z.object({
   nice_to_have: strList,
 });
 
-export const QuestionSchema = z.object({ id: str, q: z.string().min(1), why: str });
+export const QuestionSchema = z.object({
+  id: str,
+  q: z.string().min(1),
+  why: str,
+  /** Job keywords this question is about (empty for general questions). */
+  keywords: strList,
+});
 
 export const AnalysisSchema = z.object({
   profile: ResumeSchema,

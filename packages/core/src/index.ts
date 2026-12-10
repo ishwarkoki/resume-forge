@@ -11,3 +11,7 @@ export * from "./ats/score.ts";
 export * from "./tighten/tighten.ts";
 export * from "./rewrite/fields.ts";
 export * from "./rewrite/rewrite.ts";
+export * from "./keywords/match.ts";
+export * from "./keywords/evidence.ts";
+export * from "./keywords/questions.ts";
+export * from "./keywords/draft.ts";

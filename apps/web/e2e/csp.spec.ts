@@ -56,7 +56,7 @@ test("the production CSP is not violated by the wizard, PDF preview and PDF down
   await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
   await page.getByRole("button", { name: "Analyze" }).click();
   await expect(page.getByRole("heading", { name: "A few honest questions" })).toBeVisible();
-  await page.getByLabel(/Have you used Spark in production/).fill("Only in a side project.");
+  await page.getByLabel(/Have you used Spark/).fill("Only in a side project.");
   await page.getByText("Bridge", { exact: true }).click();
   await page.getByRole("button", { name: "Generate documents" }).click();
 

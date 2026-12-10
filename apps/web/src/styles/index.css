@@ -216,3 +216,26 @@ main:focus-visible {
     box-shadow: 0 0 0 3px var(--color-accent-600);
   }
 }
+
+/* A keyword pill that has just become covered. */
+@keyframes pill-pop {
+  0% {
+    transform: scale(0.88);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-600) 60%, transparent);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+.pill-pop {
+  animation: pill-pop 0.9s var(--ease-spring) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill-pop {
+    animation: none;
+  }
+}

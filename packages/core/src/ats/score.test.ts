@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ResumeSchema } from "../schema/resume.ts";
-import { containsKeyword, scoreResume } from "./score.ts";
+import { containsKeyword } from "../keywords/match.ts";
+import { scoreResume } from "./score.ts";
 
 const resume = ResumeSchema.parse({
   basics: { name: "Jane" },

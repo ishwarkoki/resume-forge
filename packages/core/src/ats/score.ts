@@ -1,3 +1,4 @@
+import { indexMatches, indexText, resumeLines, tokenize } from "../keywords/match.ts";
 import type { Job, Resume } from "../schema/resume.ts";
 
 export interface KeywordHit {
@@ -13,41 +14,42 @@ export interface AtsReport {
   missing: string[];
 }
 
-/** Flatten a resume into the plain text an ATS parser would see. */
-export function resumeText(r: Resume): string {
-  return [
-    r.basics.name,
-    r.summary,
-    ...r.skills.flatMap((s) => [s.category, ...s.items]),
-    ...r.experience.flatMap((e) => [e.role, e.company, ...e.bullets]),
-    ...r.projects.flatMap((p) => [p.name, p.tech, ...p.bullets]),
-    ...r.education.flatMap((e) => [e.school, e.degree, e.details]),
-    ...r.certifications,
-  ]
-    .join("\n")
-    .toLowerCase();
-}
-
-/** True when the keyword appears as a whole token (so "Java" does not match "JavaScript"). */
-export function containsKeyword(text: string, keyword: string): boolean {
-  const k = keyword.trim().toLowerCase();
-  if (!k) return false;
-  const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^a-z0-9+#])${esc}($|[^a-z0-9+#])`).test(text);
+/** Keywords the model returned, trimmed and de-duplicated (a must-have wins over a nice-to-have). */
+export function cleanJobKeywords(job: Pick<Job, "must_have" | "nice_to_have">): {
+  must_have: string[];
+  nice_to_have: string[];
+} {
+  const seen = new Set<string>();
+  const take = (list: readonly string[]): string[] =>
+    list
+      .map((k) => k.trim())
+      .filter((k) => {
+        const id = tokenize(k).join(" ");
+        if (!id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+  const must_have = take(job.must_have);
+  return { must_have, nice_to_have: take(job.nice_to_have) };
 }
 
 export function scoreResume(r: Resume, job: Pick<Job, "must_have" | "nice_to_have">): AtsReport {
-  const text = resumeText(r);
+  const index = indexText(
+    resumeLines(r)
+      .map((l) => l.text)
+      .join("\n"),
+  );
+  const kw = cleanJobKeywords(job);
   const hits: KeywordHit[] = [
-    ...job.must_have.map((keyword) => ({
+    ...kw.must_have.map((keyword) => ({
       keyword,
       tier: "must" as const,
-      found: containsKeyword(text, keyword),
+      found: indexMatches(index, keyword),
     })),
-    ...job.nice_to_have.map((keyword) => ({
+    ...kw.nice_to_have.map((keyword) => ({
       keyword,
       tier: "nice" as const,
-      found: containsKeyword(text, keyword),
+      found: indexMatches(index, keyword),
     })),
   ];
   const weight = (h: KeywordHit): number => (h.tier === "must" ? 3 : 1);

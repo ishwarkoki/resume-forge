@@ -19,6 +19,25 @@ describe("wizard store", () => {
     expect(now.answers["q1"]).toBe("I used Spark on 3 projects");
   });
 
+  it("tracks skipped keywords case-insensitively and clears them with a new analysis", () => {
+    const s = useWizard.getState();
+    s.setKeywordSkipped("Spark", true);
+    s.setKeywordSkipped("spark", true);
+    expect(useWizard.getState().skippedKeywords).toEqual(["spark"]);
+    s.setKeywordSkipped("SPARK", false);
+    expect(useWizard.getState().skippedKeywords).toEqual([]);
+    s.setKeywordSkipped("Rust", true);
+    s.setAnswer("kw-1", "x");
+    s.setAnalysis({
+      profile: sampleGeneration.resume,
+      job: sampleJob,
+      gaps: [],
+      questions: [],
+    });
+    expect(useWizard.getState().skippedKeywords).toEqual([]);
+    expect(useWizard.getState().answers).toEqual({});
+  });
+
   it("appends a suggested project tagged as a personal project, once", () => {
     useWizard.getState().setGeneration(sampleGeneration, sampleJob);
     const project = sampleGeneration.suggested_projects[0];

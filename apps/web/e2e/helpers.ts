@@ -51,6 +51,16 @@ const analysis = {
   ],
 };
 
+const DAG_BULLET = "Scheduled nightly DAG runs with cron and a custom scheduler.";
+
+function buildGeneration(withEvidence: boolean) {
+  const [role] = analysis.profile.experience;
+  const experience = role
+    ? [{ ...role, bullets: withEvidence ? [...role.bullets, DAG_BULLET] : role.bullets }]
+    : [];
+  return { ...generation, resume: { ...generation.resume, experience } };
+}
+
 const generation = {
   resume: { ...analysis.profile, summary: "Data engineer who builds reliable Python pipelines." },
   cover_letter: {
@@ -84,7 +94,14 @@ function geminiReply(payload: unknown): {
 /** Mocks every LLM origin. Pass `failAuth` to simulate a rejected key. */
 export async function mockLlm(
   page: Page,
-  opts: { failAuth?: () => boolean; rewriteText?: string } = {},
+  opts: {
+    failAuth?: () => boolean;
+    rewriteText?: string;
+    /** What the keyword-drafting call returns. */
+    draftText?: string;
+    /** Put a bullet that shows Airflow under another name into the generated resume. */
+    withEvidence?: boolean;
+  } = {},
 ): Promise<{ calls: string[] }> {
   const calls: string[] = [];
   await page.route("**/generativelanguage.googleapis.com/**", async (route) => {
@@ -100,12 +117,15 @@ export async function mockLlm(
     const system = body.systemInstruction?.parts?.[0]?.text ?? "";
     const isAnalyze = system.includes("resume strategist");
     const isRewrite = system.includes("reword ONE line");
-    calls.push(isRewrite ? "rewrite" : isAnalyze ? "analyze" : "generate");
-    const payload = isRewrite
-      ? { text: opts.rewriteText ?? "" }
-      : isAnalyze
-        ? analysis
-        : generation;
+    const isDraft = system.includes("ONE resume bullet");
+    calls.push(isDraft ? "draft" : isRewrite ? "rewrite" : isAnalyze ? "analyze" : "generate");
+    const payload = isDraft
+      ? { text: opts.draftText ?? "" }
+      : isRewrite
+        ? { text: opts.rewriteText ?? "" }
+        : isAnalyze
+          ? analysis
+          : buildGeneration(opts.withEvidence === true);
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -138,8 +158,8 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-/** Walks the wizard with the mocked LLM until the editor is showing the resume preview. */
-export async function reachEditor(page: Page): Promise<void> {
+/** Walks the wizard with the mocked LLM until the interview step is showing. */
+export async function reachInterview(page: Page): Promise<void> {
   await page.goto("/");
   await page.getByLabel("Resume text").fill(RESUME_TEXT);
   await page.getByRole("button", { name: "Next" }).click();
@@ -148,7 +168,12 @@ export async function reachEditor(page: Page): Promise<void> {
   await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
   await page.getByRole("button", { name: "Analyze" }).click();
   await expect(page.getByRole("heading", { name: "A few honest questions" })).toBeVisible();
-  await page.getByLabel(/Have you used Spark in production/).fill("Only in a side project.");
+}
+
+/** Walks the wizard with the mocked LLM until the editor is showing the resume preview. */
+export async function reachEditor(page: Page): Promise<void> {
+  await reachInterview(page);
+  await page.getByLabel(/Have you used Spark/).fill("Only in a side project.");
   await page.getByText("Bridge", { exact: true }).click();
   await page.getByRole("button", { name: "Generate documents" }).click();
   await expect(page.getByRole("img", { name: /Resume preview, page 1/ })).toBeVisible();

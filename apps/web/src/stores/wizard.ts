@@ -36,6 +36,8 @@ const PersistedWizardSchema = z.object({
   jobText: z.string().catch(""),
   analysis: AnalysisSchema.nullable().catch(null),
   answers: z.record(z.string(), z.string()).catch({}),
+  /** Job keywords the user said they do not have (honest gaps): never written into the resume. */
+  skippedKeywords: z.array(z.string()).catch([]),
   freedom: FreedomSchema.catch("reframe"),
   resume: ResumeSchema.nullable().catch(null),
   coverLetter: CoverLetterSchema.nullable().catch(null),
@@ -57,6 +59,7 @@ export interface WizardState extends Persisted {
   setJobText: (t: string) => void;
   setAnalysis: (a: Analysis) => void;
   setAnswer: (id: string, value: string) => void;
+  setKeywordSkipped: (keyword: string, skipped: boolean) => void;
   setFreedom: (f: Freedom) => void;
   setGeneration: (g: Generation, job: Job | null) => void;
   setResume: (r: Resume) => void;
@@ -76,6 +79,7 @@ const initial: Persisted & { resumeRev: number } = {
   jobText: "",
   analysis: null,
   answers: {},
+  skippedKeywords: [],
   freedom: "reframe",
   resume: null,
   coverLetter: null,
@@ -113,7 +117,14 @@ export const useWizard = create<WizardState>()(
         set({ jobText });
       },
       setAnalysis: (analysis) => {
-        set({ analysis });
+        // Answers and skips belong to the previous analysis's questions: never reuse their ids.
+        set({ analysis, answers: {}, skippedKeywords: [] });
+      },
+      setKeywordSkipped: (keyword, skipped) => {
+        set((s) => {
+          const rest = s.skippedKeywords.filter((k) => k.toLowerCase() !== keyword.toLowerCase());
+          return { skippedKeywords: skipped ? [...rest, keyword] : rest };
+        });
       },
       setAnswer: (id, value) => {
         set((s) => ({ answers: { ...s.answers, [id]: value } }));
@@ -170,6 +181,7 @@ export const useWizard = create<WizardState>()(
         jobText: s.jobText,
         analysis: s.analysis,
         answers: s.answers,
+        skippedKeywords: s.skippedKeywords,
         freedom: s.freedom,
         resume: s.resume,
         coverLetter: s.coverLetter,

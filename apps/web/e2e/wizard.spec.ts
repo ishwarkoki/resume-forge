@@ -27,11 +27,9 @@ test("happy path: resume to editor, with accessibility checks on every step", as
 
   // Step 4: interview
   await expect(page.getByRole("heading", { name: "A few honest questions" })).toBeVisible();
-  await expect(page.getByLabel(/Have you used Spark in production/)).toBeVisible();
+  await expect(page.getByLabel(/Have you used Spark/)).toBeVisible();
   await expectNoA11yViolations(page);
-  await page
-    .getByLabel(/Have you used Spark in production/)
-    .fill("Only in a side project, not at work.");
+  await page.getByLabel(/Have you used Spark/).fill("Only in a side project, not at work.");
   await page.getByText("Bridge", { exact: true }).click();
   await page.getByRole("button", { name: "Generate documents" }).click();
 

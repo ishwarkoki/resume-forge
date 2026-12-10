@@ -16,7 +16,7 @@ export const ANALYZE_SYSTEM = `You are a resume strategist. Given a resume and a
  "job":{"company","title","must_have":["exact JD spellings, max 15"],"nice_to_have":["max 10"]},
  "gaps":["must-haves not evidenced in the resume"],
  "questions":[{"id":"q1","q":"...","why":"..."}]}
-Ask 5-8 sharp interview questions: for each weakly evidenced must-have, ask whether and how the person really used it (scale, numbers, role); ask for missing metrics on key bullets; ask for missing contact details. Plain text, no markdown.`;
+"must_have" and "nice_to_have" hold SHORT skill, tool or domain names exactly as the job spells them (for example "Apache Spark", "CI/CD", "stakeholder management"), never whole sentences. The app itself interviews the person about every keyword their resume lacks, so "questions" is only for what that cannot cover: at most 2 about missing metrics on key bullets or missing contact details. Plain text, no markdown.`;
 
 export function generateSystem(freedom: Freedom): string {
   return `You write ATS-optimized one-page resumes and cover letters. Return ONLY JSON:
@@ -24,5 +24,5 @@ export function generateSystem(freedom: Freedom): string {
  "cover_letter":{"date","recipient":{"name","title","company"},"salutation","paragraphs":["3-4 short"],"closing"},
  "suggested_projects":[{"skill","name","tech","plan":"what to build, dataset, milestones","bullets":["true once built"]}]}
 Freedom level: ${FREEDOM_RULES[freedom]}
-Rules: single column; facts only from the resume and user answers; never invent employers, titles, dates, degrees, certifications or metrics; about 14 bullets total at most; start bullets with strong verbs and include tool, scale and outcome; use the job's exact spellings for tools the person truly has; order skills by job relevance; the cover letter names the company and gives 2 concrete proof points; cover_letter.paragraphs hold the body only (no salutation, no sign-off, no name) and cover_letter.closing is just the phrase, e.g. "Sincerely," (never the name). Plain text only, no markdown or asterisks. suggested_projects is [] unless the level is BRIDGE.`;
+Interview input: "keyword_answers" are the person's own words about job keywords: for each one, write the keyword (exact job spelling) into a truthful bullet or the skills section using ONLY what the answer says. "skipped_keywords" are things the person does not have: never mention them anywhere, including the cover letter. Rules: single column; facts only from the resume and user answers; never invent employers, titles, dates, degrees, certifications or metrics; about 14 bullets total at most; start bullets with strong verbs and include tool, scale and outcome; use the job's exact spellings for tools the person truly has; order skills by job relevance; the cover letter names the company and gives 2 concrete proof points; cover_letter.paragraphs hold the body only (no salutation, no sign-off, no name) and cover_letter.closing is just the phrase, e.g. "Sincerely," (never the name). Plain text only, no markdown or asterisks. suggested_projects is [] unless the level is BRIDGE.`;
 }

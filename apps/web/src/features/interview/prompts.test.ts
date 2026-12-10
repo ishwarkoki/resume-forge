@@ -1,7 +1,12 @@
 import { AnalysisSchema } from "@resume-forge/core";
 import { describe, expect, it } from "vitest";
 import { sampleJob, sampleResume } from "@/test/fixtures.ts";
-import { answeredQuestions, buildAnalyzeUser, buildGenerateUser } from "./prompts.ts";
+import {
+  answeredQuestions,
+  buildAnalyzeUser,
+  buildGenerateUser,
+  keywordAnswers,
+} from "./prompts.ts";
 
 const analysis = AnalysisSchema.parse({
   profile: sampleResume,
@@ -31,5 +36,23 @@ describe("prompt builders", () => {
     >;
     expect(u["freedom"]).toBe("strict");
     expect(String(u["reminder"])).toMatch(/never invent/i);
+  });
+
+  it("forwards keyword answers and skipped keywords, never an answer for a skipped one", () => {
+    const withKw = AnalysisSchema.parse({
+      ...analysis,
+      questions: [
+        { id: "kw-1", q: "Spark?", keywords: ["Spark"] },
+        { id: "kw-2", q: "Airflow or Kafka?", keywords: ["Airflow", "Kafka"] },
+      ],
+    });
+    expect(
+      keywordAnswers(withKw, { "kw-1": "used it", "kw-2": "airflow at work" }, ["spark", "Kafka"]),
+    ).toEqual([{ keywords: ["Airflow"], answer: "airflow at work" }]);
+    const u = JSON.parse(
+      buildGenerateUser(withKw, "jd", { "kw-1": "used it" }, "reframe", ["Kafka"]),
+    ) as Record<string, unknown>;
+    expect(u["skipped_keywords"]).toEqual(["Kafka"]);
+    expect(u["keyword_answers"]).toEqual([{ keywords: ["Spark"], answer: "used it" }]);
   });
 });

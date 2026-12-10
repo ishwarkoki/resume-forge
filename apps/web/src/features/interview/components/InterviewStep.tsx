@@ -1,5 +1,6 @@
-import type { Freedom } from "@resume-forge/core";
+import { interviewProgress, type Freedom } from "@resume-forge/core";
 import { HeartHandshake } from "lucide-react";
+import { useMemo } from "react";
 import { RunPanel } from "@/components/RunPanel.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Card, CardTitle } from "@/components/ui/card.tsx";
@@ -38,10 +39,19 @@ export function InterviewStep({
   const analysis = useWizard((s) => s.analysis);
   const answers = useWizard((s) => s.answers);
   const freedom = useWizard((s) => s.freedom);
+  const skipped = useWizard((s) => s.skippedKeywords);
   const setAnswer = useWizard((s) => s.setAnswer);
+  const setKeywordSkipped = useWizard((s) => s.setKeywordSkipped);
   const setFreedom = useWizard((s) => s.setFreedom);
 
+  const progress = useMemo(
+    () => interviewProgress(analysis?.questions ?? [], answers, skipped),
+    [analysis, answers, skipped],
+  );
   if (!analysis) return null;
+  const isSkipped = (k: string): boolean =>
+    skipped.some((s) => s.toLowerCase() === k.toLowerCase());
+  const done = progress.total - progress.left;
 
   return (
     <div className="space-y-6 animate-rise">
@@ -67,8 +77,33 @@ export function InterviewStep({
         </Card>
       )}
 
-      <Card className="space-y-5">
+      <Card className="space-y-5" data-testid="interview-card">
         <CardTitle>4. Interview</CardTitle>
+        {progress.total > 0 && (
+          <div className="space-y-2" data-testid="keyword-progress">
+            <p role="status" aria-live="polite" className="text-sm font-medium">
+              {progress.left === 0
+                ? "Every keyword is dealt with. Generate when you are ready."
+                : `${progress.left} keyword${progress.left === 1 ? "" : "s"} left`}
+              <span className="ml-2 font-normal text-slate-600 dark:text-slate-400">
+                ({done} of {progress.total} answered or skipped)
+              </span>
+            </p>
+            <div
+              className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+              role="progressbar"
+              aria-label="Interview keyword progress"
+              aria-valuemin={0}
+              aria-valuemax={progress.total}
+              aria-valuenow={done}
+            >
+              <div
+                className="h-full rounded-full bg-accent-600 transition-all motion-reduce:transition-none"
+                style={{ width: `${(100 * done) / progress.total}%` }}
+              />
+            </div>
+          </div>
+        )}
         {analysis.questions.length === 0 && (
           <p className="text-sm text-slate-600 dark:text-slate-400">
             No follow-up questions this time. Pick how much freedom to allow and generate.
@@ -92,6 +127,32 @@ export function InterviewStep({
                   setAnswer(q.id, e.target.value);
                 }}
               />
+              {q.keywords.length > 0 && (
+                <ul
+                  className="mt-2 flex flex-wrap gap-2"
+                  aria-label={`Keywords in question ${i + 1}`}
+                >
+                  {q.keywords.map((k) => (
+                    <li key={k}>
+                      <button
+                        type="button"
+                        aria-pressed={isSkipped(k)}
+                        onClick={() => {
+                          setKeywordSkipped(k, !isSkipped(k));
+                        }}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-500",
+                          isSkipped(k)
+                            ? "border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-200"
+                            : "border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800",
+                        )}
+                      >
+                        {isSkipped(k) ? `${k}: marked as a gap (undo)` : `I have not used ${k}`}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           );
         })}
