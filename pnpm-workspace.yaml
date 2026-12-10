@@ -1,0 +1,9 @@
+﻿packages:
+  - apps/*
+  - packages/*
+
+# Dependency build scripts we deliberately do not run (not needed for this project).
+allowBuilds:
+  esbuild: false
+  tesseract.js: false
+  workerd: false

@@ -1,0 +1,26 @@
+{
+  "basics": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [{ "label": "", "url": "" }],
+    "work_authorization": ""
+  },
+  "targets": { "roles": [], "markets": [], "tone": "concise, confident" },
+  "experience": [
+    {
+      "company": "",
+      "role": "",
+      "location": "",
+      "dates": "",
+      "stack": [],
+      "facts": [{ "what": "", "metric": "", "approx": false, "tools": [] }]
+    }
+  ],
+  "projects": [{ "name": "", "personal": true, "link": "", "tech": [], "dates": "", "facts": [] }],
+  "education": [{ "school": "", "degree": "", "location": "", "dates": "", "details": "" }],
+  "certifications": [],
+  "skills": [{ "name": "", "level": "production | project | familiar | learning" }],
+  "gaps": ["skills the user lacks but target jobs want"]
+}

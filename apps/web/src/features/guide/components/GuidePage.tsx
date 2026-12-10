@@ -1,0 +1,143 @@
+import { PROVIDERS, type ProviderId } from "@resume-forge/core";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { Link } from "react-router";
+import { Badge } from "@/components/ui/badge.tsx";
+import { Card, CardTitle } from "@/components/ui/card.tsx";
+
+interface GuideEntry {
+  id: ProviderId;
+  steps: string[];
+  note: string;
+}
+
+const FREE: GuideEntry[] = [
+  {
+    id: "gemini",
+    steps: [
+      "Sign in to Google AI Studio with a Google account.",
+      "Choose Get API key, then Create API key.",
+      "Copy the key and paste it into Resume Forge.",
+    ],
+    note: "Generous free tier, good JSON output. Free-tier prompts may be used by Google to improve products, so avoid pasting anything you consider confidential.",
+  },
+  {
+    id: "groq",
+    steps: [
+      "Create a free account at the Groq console.",
+      "Open API Keys and choose Create API Key.",
+      "Copy the key. It is shown only once.",
+    ],
+    note: "Very fast. Free usage is rate limited, so wait a minute if you see a rate limit message.",
+  },
+  {
+    id: "openrouter",
+    steps: [
+      "Create an OpenRouter account.",
+      "Open Keys and create a key.",
+      "Pick a model ending in :free, or keep the default.",
+    ],
+    note: "One key for many models. Free models are slower and can be busy at peak times.",
+  },
+];
+
+const PAID: GuideEntry[] = [
+  {
+    id: "anthropic",
+    steps: [
+      "Create an Anthropic Console account and add a small prepaid credit.",
+      "Open Settings, then API keys, and create a key.",
+      "Paste it into Resume Forge.",
+    ],
+    note: "Best writing quality in our experience. A tailored resume and letter typically costs a few cents.",
+  },
+  {
+    id: "openai",
+    steps: [
+      "Create an OpenAI Platform account and add billing credit.",
+      "Open API keys and create a new secret key.",
+      "Paste it into Resume Forge.",
+    ],
+    note: "Reliable structured output. Costs are a few cents per run with the default model.",
+  },
+];
+
+function ProviderCard({ entry }: { entry: GuideEntry }) {
+  const p = PROVIDERS[entry.id];
+  return (
+    <Card className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <CardTitle>{p.label}</CardTitle>
+        <Badge tone={p.free ? "success" : "neutral"}>{p.free ? "Free tier" : "Paid"}</Badge>
+      </div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
+        {entry.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{entry.note}</p>
+      <a
+        href={p.keyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-sm font-medium text-accent-600 underline dark:text-accent-400"
+      >
+        Open the {p.label} key page <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    </Card>
+  );
+}
+
+export function GuidePage() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-8 animate-rise">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm font-medium text-accent-600 dark:text-accent-400"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" /> Back to Resume Forge
+      </Link>
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Getting an AI key</h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">
+          Resume Forge has no server. Your browser talks directly to the AI provider you choose,
+          using a key that you own. That keeps your resume private, and the cost is yours to
+          control.
+        </p>
+      </div>
+
+      <section className="space-y-4" aria-labelledby="free-title">
+        <h2 id="free-title" className="text-xl font-semibold">
+          Free options
+        </h2>
+        {FREE.map((e) => (
+          <ProviderCard key={e.id} entry={e} />
+        ))}
+      </section>
+
+      <section className="space-y-4" aria-labelledby="paid-title">
+        <h2 id="paid-title" className="text-xl font-semibold">
+          Paid options
+        </h2>
+        {PAID.map((e) => (
+          <ProviderCard key={e.id} entry={e} />
+        ))}
+      </section>
+
+      <Card className="space-y-2">
+        <CardTitle>Keeping your key safe</CardTitle>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
+          <li>
+            By default the key lives only in this tab&apos;s session storage and vanishes when you
+            close it.
+          </li>
+          <li>Use Remember on this device only on a computer you own.</li>
+          <li>Set a low spending limit on paid keys, and delete the key when you are done.</li>
+          <li>
+            Never share a key in screenshots or messages. Use Clear all data in the header to wipe
+            everything.
+          </li>
+        </ul>
+      </Card>
+    </div>
+  );
+}

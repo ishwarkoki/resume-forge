@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.wrangler
+*.tsbuildinfo
+playwright-report
+test-results
+storybook-static
+.env*
+# personal data
+profile/profile.json
+applications/
+# latex artefacts
+*.aux
+*.log
+*.out

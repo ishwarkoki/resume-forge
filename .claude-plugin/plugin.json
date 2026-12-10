@@ -1,0 +1,7 @@
+{
+  "name": "resume-forge",
+  "version": "0.1.0",
+  "description": "Tailor ATS-friendly LaTeX resumes and cover letters to job descriptions, truthfully.",
+  "skills": "./.claude/skills",
+  "agents": "./.claude/agents"
+}

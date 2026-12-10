@@ -1,0 +1,145 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+
+export const RESUME_TEXT =
+  "Ada Lovelace\nada@example.com | 555-0100 | London\nData Engineer at Analytical Engines Ltd, 2020-2024. Built ETL pipelines in Python processing 2M rows daily. BSc Mathematics, University of London.";
+export const JOB_TEXT =
+  "Senior Data Engineer at Acme. You will build batch pipelines with Python, Spark and Airflow on AWS.";
+
+const analysis = {
+  profile: {
+    basics: {
+      name: "Ada Lovelace",
+      email: "ada@example.com",
+      phone: "555-0100",
+      location: "London",
+      links: [],
+    },
+    summary: "Data engineer.",
+    skills: [{ category: "Languages", items: ["Python", "SQL"] }],
+    experience: [
+      {
+        role: "Data Engineer",
+        company: "Analytical Engines Ltd",
+        location: "London",
+        dates: "2020 - 2024",
+        bullets: ["Built ETL pipelines in Python processing 2M rows daily."],
+      },
+    ],
+    projects: [],
+    education: [
+      {
+        school: "University of London",
+        degree: "BSc Mathematics",
+        location: "",
+        dates: "2012 - 2015",
+        details: "",
+      },
+    ],
+    certifications: [],
+  },
+  job: {
+    company: "Acme",
+    title: "Senior Data Engineer",
+    must_have: ["Python", "Spark"],
+    nice_to_have: ["Airflow"],
+  },
+  gaps: ["Spark", "Airflow"],
+  questions: [
+    { id: "q1", q: "Have you used Spark in production?", why: "Spark is a must-have." },
+    { id: "q2", q: "How large were your pipelines?", why: "Scale makes bullets credible." },
+  ],
+};
+
+const generation = {
+  resume: { ...analysis.profile, summary: "Data engineer who builds reliable Python pipelines." },
+  cover_letter: {
+    date: "June 1, 2026",
+    recipient: { name: "Pat", title: "Hiring Manager", company: "Acme" },
+    salutation: "Dear Pat,",
+    paragraphs: ["I would love to join Acme as a Senior Data Engineer."],
+    closing: "Sincerely,",
+  },
+  suggested_projects: [
+    {
+      skill: "Spark",
+      name: "Spark Taxi Pipeline",
+      tech: "Spark, Parquet",
+      plan: "Process the public NYC taxi dataset in three milestones.",
+      bullets: ["Processed 10M trips with PySpark."],
+    },
+  ],
+};
+
+interface GeminiBody {
+  systemInstruction?: { parts?: { text?: string }[] };
+}
+
+function geminiReply(payload: unknown): {
+  candidates: { content: { parts: { text: string }[] } }[];
+} {
+  return { candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }] };
+}
+
+/** Mocks every LLM origin. Pass `failAuth` to simulate a rejected key. */
+export async function mockLlm(
+  page: Page,
+  opts: { failAuth?: () => boolean; rewriteText?: string } = {},
+): Promise<{ calls: string[] }> {
+  const calls: string[] = [];
+  await page.route("**/generativelanguage.googleapis.com/**", async (route) => {
+    if (opts.failAuth?.()) {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: '{"error":"bad key"}',
+      });
+      return;
+    }
+    const body = route.request().postDataJSON() as GeminiBody;
+    const system = body.systemInstruction?.parts?.[0]?.text ?? "";
+    const isAnalyze = system.includes("resume strategist");
+    const isRewrite = system.includes("reword ONE line");
+    calls.push(isRewrite ? "rewrite" : isAnalyze ? "analyze" : "generate");
+    const payload = isRewrite
+      ? { text: opts.rewriteText ?? "" }
+      : isAnalyze
+        ? analysis
+        : generation;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(geminiReply(payload)),
+    });
+  });
+  for (const origin of ["api.groq.com", "openrouter.ai", "api.anthropic.com", "api.openai.com"]) {
+    await page.route(`**/${origin}/**`, (route) => route.abort());
+  }
+  return { calls };
+}
+
+export async function expectNoA11yViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .exclude("[data-sonner-toaster]")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+}
+
+/** Walks the wizard with the mocked LLM until the editor is showing the resume preview. */
+export async function reachEditor(page: Page): Promise<void> {
+  await page.goto("/");
+  await page.getByLabel("Resume text").fill(RESUME_TEXT);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel(/Paste the full job posting/).fill(JOB_TEXT);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
+  await page.getByRole("button", { name: "Analyze" }).click();
+  await expect(page.getByRole("heading", { name: "A few honest questions" })).toBeVisible();
+  await page.getByLabel(/Have you used Spark in production/).fill("Only in a side project.");
+  await page.getByText("Bridge", { exact: true }).click();
+  await page.getByRole("button", { name: "Generate documents" }).click();
+  await expect(page.getByRole("img", { name: /Resume preview, page 1/ })).toBeVisible();
+}
