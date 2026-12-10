@@ -1,0 +1,59 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** paste your API key or a real resume. Use fake data.
+        Security problems go through [private reporting](https://github.com/ishwarkoki/resume-forge/security/advisories/new), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Paste a resume
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Resume or job input (PDF upload, OCR)
+        - AI provider or key
+        - Interview or generation
+        - Editor form
+        - PDF preview or click-to-edit
+        - PDF, .tex or .json export
+        - Tighten or rewrite
+        - CLI
+        - Docs or CI
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 130 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: AI provider and model (if relevant)
+      placeholder: Gemini, gemini-2.5-flash
+  - type: textarea
+    id: extra
+    attributes:
+      label: Console errors, screenshots or other context
+      description: Remove all personal data first.

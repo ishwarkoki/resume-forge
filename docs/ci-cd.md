@@ -1,6 +1,6 @@
 # CI/CD
 
-> Status: the workflows were written and validated locally only. No git remote is configured in this checkout and they have not yet run on real GitHub. Expect to fix small issues on the first runs.
+> Status: the workflows run on GitHub (`ishwarkoki/resume-forge`). CI, CodeQL and release are green on `main`; production deploy additionally needs the Cloudflare secrets, the `PROD_URL` variable and the `production` environment described below.
 
 ## Pipeline
 
@@ -12,7 +12,7 @@
 | `test`              | all     | vitest with coverage thresholds (lines/branches/functions/statements 75/65/72/75)                          |
 | `build`             | all     | Build, bundle-size budget (`scripts/check-bundle-size.mjs`), uploads `web-dist` artifact                   |
 | `e2e`               | all     | Playwright against the built app, including CSP smoke                                                      |
-| `audit`             | all     | `pnpm audit --audit-level=high`                                                                            |
+| `audit`             | all     | `pnpm audit --audit-level=high --prod`                                                                     |
 | `dependency-review` | PR only | GitHub dependency review                                                                                   |
 | `secrets`           | all     | trufflehog secret scan                                                                                     |
 | `commitlint`        | PR only | Conventional commit check                                                                                  |
@@ -51,10 +51,12 @@ Husky hooks: `pre-commit` runs lint-staged, `commit-msg` runs commitlint, `pre-p
 
 Nothing here is applied by the repo itself.
 
-- [ ] Add a git remote and push; confirm the workflows run and fix any first-run issues.
+- [x] Add a git remote and push; confirm the workflows run.
 - [ ] Import `.github/rulesets/main.json` (Settings > Rules > Rulesets > New ruleset > Import a ruleset). It requires a PR with 1 approval, stale review dismissal, conversation resolution, the `ci-gate` check, up-to-date branches, linear history, and blocks force pushes and deletions, with no bypass actors.
 - [ ] Create a `production` environment (Settings > Environments) with required reviewers.
 - [ ] Add secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (to the `production` environment).
+- [ ] Add the repository variable `PROD_URL` (for example `https://resume-forge.<subdomain>.workers.dev`, no trailing slash). The post-deploy smoke test uses it.
+- [ ] Enable Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" so release-please can open its release PR.
 - [ ] If using a merge queue, enable it so `merge_group` runs trigger CI.
 - [ ] Run a check once so `ci-gate` appears in the status-check picker before enforcing the ruleset.
 

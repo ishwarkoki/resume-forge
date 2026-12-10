@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Codebase tour - Resume Forge</title>
+    <style>
+      :root {
+        --bg: #f7f6f2;
+        --panel: #ffffff;
+        --ink: #212226;
+        --muted: #53565e;
+        --line: #e2e0d8;
+        --code-bg: #eeede7;
+        --accent: #ffd60a;
+        --accent-ink: #6e5200;
+        --link: #1d4ed8;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        --s-step: #ffffff;
+        --s-store: #fff3a3;
+        --s-core: #dbeafe;
+        --s-pdf: #dcfce7;
+        --s-prov: #eeede7;
+        --stroke: #41444b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17181b;
+          --panel: #212226;
+          --ink: #eeede7;
+          --muted: #a3a6ad;
+          --line: #2e3035;
+          --code-bg: #2e3035;
+          --accent: #ffd60a;
+          --accent-ink: #ffe03d;
+          --link: #8ab4ff;
+          --shadow: none;
+          --s-step: #212226;
+          --s-store: #4a4210;
+          --s-core: #1e3a5f;
+          --s-pdf: #14532d;
+          --s-prov: #2e3035;
+          --stroke: #8b8e95;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 1rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      a {
+        color: var(--link);
+      }
+      a:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 2px;
+      }
+      .skip {
+        position: absolute;
+        left: -999px;
+      }
+      .skip:focus {
+        left: 1rem;
+        top: 1rem;
+        background: var(--accent);
+        color: #000;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        z-index: 10;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        max-width: 1280px;
+        margin: 0 auto;
+        gap: 2rem;
+        padding: 0 1.5rem;
+      }
+      nav.toc {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow: auto;
+        padding: 2rem 0 2rem;
+      }
+      nav.toc .brand {
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      nav.toc .dot {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      nav.toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-left: 1px solid var(--line);
+      }
+      nav.toc li a {
+        display: block;
+        padding: 0.3rem 0.8rem;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        border-left: 2px solid transparent;
+        margin-left: -1px;
+      }
+      nav.toc li a:hover {
+        color: var(--ink);
+      }
+      nav.toc li a.on {
+        color: var(--ink);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+      nav.toc .meta {
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      main {
+        padding: 2rem 0 5rem;
+        min-width: 0;
+      }
+      h1 {
+        font-size: 2.2rem;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin: 0 0 0.5rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        letter-spacing: -0.01em;
+        margin: 3rem 0 0.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 2rem 0 0.5rem;
+      }
+      p,
+      li {
+        max-width: 75ch;
+      }
+      code {
+        font:
+          0.88em ui-monospace,
+          "Cascadia Code",
+          Consolas,
+          monospace;
+        background: var(--code-bg);
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+      pre {
+        background: var(--code-bg);
+        padding: 1rem;
+        border-radius: 8px;
+        overflow: auto;
+        line-height: 1.35;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+      }
+      .lede {
+        color: var(--muted);
+        font-size: 1.1rem;
+        max-width: 65ch;
+      }
+      .tw {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        margin: 1rem 0;
+        box-shadow: var(--shadow);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.55rem 0.75rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--panel);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+      .filter {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0.5rem 0;
+      }
+      .filter input {
+        flex: 1;
+        max-width: 28rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--ink);
+        font: inherit;
+      }
+      #count {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      figure.diagram {
+        margin: 1.5rem 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: var(--shadow);
+      }
+      figure.diagram svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin-top: 0.5rem;
+      }
+      svg text {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        fill: var(--ink);
+        text-anchor: middle;
+      }
+      svg .t1 {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      svg .t2 {
+        font-size: 12px;
+        fill: var(--muted);
+      }
+      svg .t3 {
+        font-size: 11px;
+        fill: var(--muted);
+        text-anchor: start;
+      }
+      svg .lane {
+        font-size: 11px;
+        fill: var(--muted);
+        text-anchor: start;
+        letter-spacing: 0.06em;
+      }
+      svg rect {
+        stroke: var(--stroke);
+        stroke-width: 1.2;
+      }
+      svg .step rect {
+        fill: var(--s-step);
+      }
+      svg .store rect {
+        fill: var(--s-store);
+      }
+      svg .core rect {
+        fill: var(--s-core);
+      }
+      svg .pdf rect {
+        fill: var(--s-pdf);
+      }
+      svg .prov rect {
+        fill: var(--s-prov);
+      }
+      svg .line path {
+        fill: none;
+        stroke: var(--stroke);
+        stroke-width: 1.5;
+      }
+      svg .arrowhead {
+        fill: var(--stroke);
+      }
+      footer {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 3rem;
+        border-top: 1px solid var(--line);
+        padding-top: 1rem;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav.toc {
+          position: static;
+          max-height: none;
+          padding-bottom: 0;
+        }
+        nav.toc ul {
+          display: flex;
+          flex-wrap: wrap;
+          border: 0;
+          gap: 0.25rem 0.5rem;
+        }
+        nav.toc li a {
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          margin: 0;
+          padding: 0.2rem 0.7rem;
+        }
+      }
+      @media print {
+        nav.toc,
+        .filter {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="layout">
+      <nav class="toc" aria-label="Table of contents">
+        <div class="brand"><span class="dot" aria-hidden="true"></span>Resume Forge</div>
+        <ul>
+          <li><a href="#the-idea-in-one-minute">The idea in one minute</a></li>
+          <li><a href="#data-flow">Data flow</a></li>
+          <li><a href="#monorepo-map">Monorepo map</a></li>
+          <li><a href="#guided-reading-order">Guided reading order</a></li>
+          <li><a href="#where-do-i-look-when">Where do I look when...</a></li>
+          <li><a href="#key-design-decisions-and-gotchas">Key design decisions and gotchas</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+          <li><a href="#your-first-contribution-traced">Your first contribution, traced</a></li>
+        </ul>
+        <p class="meta">
+          Also as <a href="codebase-tour.md">Markdown</a>. Back to
+          <a href="../CONTRIBUTING.md">CONTRIBUTING</a>.
+        </p>
+      </nav>
+      <main id="content">
+        <h1>Codebase tour</h1>
+        <p>
+          How Resume Forge works end to end, where things live, and how to find your way around. For
+          the short version of the architecture see <a href="architecture.md">architecture.md</a>;
+          for setup and rules see <a href="../CONTRIBUTING.md">CONTRIBUTING.md</a>. This page is
+          also available as a <a href="codebase-tour.html">single-file HTML version</a> with a
+          diagram.
+        </p>
+
+        <h2 id="the-idea-in-one-minute">The idea in one minute</h2>
+        <p>
+          A user pastes (or uploads) a resume and a job description and supplies their own AI key.
+          The app asks the model to analyse the gap, interviews the user about what they really did,
+          then generates a tailored resume and cover letter. The user edits both in a form next to a
+          live PDF preview and downloads a PDF (or <code>.tex</code>, or <code>.json</code>). The
+          app is live at
+          <a href="https://resume-forge.ishwarkokkili.workers.dev"
+            >https://resume-forge.ishwarkokkili.workers.dev</a
+          >. There is <strong>no backend</strong>: the browser calls the AI provider directly, and
+          all drafts stay in <code>localStorage</code>. Because the product is about honest job
+          applications, the code also contains guards that stop a model from inventing facts.
+        </p>
+        <h2 id="data-flow">Data flow</h2>
+        <figure class="diagram">
+          <svg
+            viewBox="0 0 920 470"
+            role="img"
+            aria-labelledby="dtitle ddesc"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <title id="dtitle">Resume Forge architecture and data flow</title>
+            <desc id="ddesc">
+              Five wizard steps feed Zustand stores. Mutations call packages/core, which calls the
+              chosen AI provider directly from the browser. The stores feed the PDF engine, whose
+              preview clicks send focus requests back to the editor form.
+            </desc>
+            <defs>
+              <marker
+                id="arr"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" class="arrowhead" />
+              </marker>
+            </defs>
+            <text x="20" y="18" class="lane">BROWSER: apps/web</text>
+            <g class="step">
+              <rect x="20" y="28" width="150" height="62" rx="8" />
+              <text x="95" y="53" class="t1">1 Resume</text>
+              <text x="95" y="73" class="t2">text, PDF, OCR</text>
+              <rect x="200" y="28" width="150" height="62" rx="8" />
+              <text x="275" y="53" class="t1">2 Job</text>
+              <text x="275" y="73" class="t2">description</text>
+              <rect x="380" y="28" width="150" height="62" rx="8" />
+              <text x="455" y="53" class="t1">3 AI key</text>
+              <text x="455" y="73" class="t2">provider, Analyze</text>
+              <rect x="560" y="28" width="150" height="62" rx="8" />
+              <text x="635" y="53" class="t1">4 Interview</text>
+              <text x="635" y="73" class="t2">answers, Generate</text>
+              <rect x="740" y="28" width="150" height="62" rx="8" />
+              <text x="815" y="53" class="t1">5 Editor</text>
+              <text x="815" y="73" class="t2">form, preview, export</text>
+            </g>
+            <g class="line" marker-end="url(#arr)">
+              <path d="M95 90V128" />
+              <path d="M275 90V128" />
+              <path d="M455 90V128" />
+              <path d="M635 90V128" />
+              <path d="M815 128V90" marker-start="url(#arr)" />
+            </g>
+            <g class="store">
+              <rect x="20" y="130" width="870" height="64" rx="8" />
+              <text x="455" y="156" class="t1">Zustand stores (apps/web/src/stores)</text>
+              <text x="455" y="178" class="t2">
+                wizard (persisted, Zod-parsed) | settings (provider, model, key) | focus (preview to
+                form jumps) | gating
+              </text>
+            </g>
+            <g class="line" marker-end="url(#arr)">
+              <path d="M200 194V252" marker-start="url(#arr)" />
+              <path d="M740 194V252" marker-start="url(#arr)" />
+            </g>
+            <text x="212" y="226" class="t3">useAnalyze / useGenerate</text>
+            <text x="752" y="226" class="t3">resume, letter, layout</text>
+            <g class="core">
+              <rect x="20" y="254" width="560" height="104" rx="8" />
+              <text x="300" y="280" class="t1">packages/core (framework-free, tested)</text>
+              <text x="300" y="302" class="t2">
+                prompts | completeJson: fetch, extractJson, Zod parse, 1 retry
+              </text>
+              <text x="300" y="322" class="t2">
+                schema | keywords (match, aliases, questions, draft guard) | ats | tex
+              </text>
+              <text x="300" y="342" class="t2">
+                tighten + rewrite fact checks | field index for click-to-edit
+              </text>
+            </g>
+            <g class="pdf">
+              <rect x="620" y="254" width="270" height="104" rx="8" />
+              <text x="755" y="280" class="t1">PDF engine (features/pdf)</text>
+              <text x="755" y="302" class="t2">renderPdf: react-pdf, fit search</text>
+              <text x="755" y="322" class="t2">pdf.js canvas + text layer</text>
+              <text x="755" y="342" class="t2">pick.ts: click to field</text>
+            </g>
+            <g class="line" marker-end="url(#arr)">
+              <path d="M300 358V410" />
+              <path d="M620 330H582" marker-start="url(#arr)" />
+            </g>
+            <text x="312" y="388" class="t3">fetch, key in header, CSP allow-list</text>
+            <g class="prov">
+              <rect x="20" y="412" width="560" height="44" rx="8" />
+              <text x="300" y="440" class="t1">
+                Gemini | Groq | OpenRouter | Anthropic | OpenAI
+              </text>
+            </g>
+            <text x="620" y="400" class="lane">Hosting: static files on Cloudflare Workers,</text>
+            <text x="620" y="418" class="lane">no backend. Drafts stay in localStorage.</text>
+          </svg>
+          <figcaption>
+            Data flow: wizard steps write to stores, mutations call core, core calls the provider
+            directly, the editor renders the same PDF it exports.
+          </figcaption>
+        </figure>
+
+        <p>Step by step, with the code that does each:</p>
+        <ol>
+          <li>
+            <strong>Resume input.</strong>
+            <a href="../apps/web/src/features/resume-input/components/ResumeStep.tsx"
+              ><code>ResumeStep</code></a
+            >
+            accepts pasted text or a PDF.
+            <a href="../apps/web/src/lib/pdf-extract.ts"><code>pdf-extract.ts</code></a> pulls text
+            with pdf.js; if a page has almost no text,
+            <a href="../apps/web/src/lib/ocr.ts"><code>ocr.ts</code></a> falls back to tesseract.js
+            (first 4 pages, lazy-loaded). Result goes to <code>wizard.resumeText</code>.
+          </li>
+          <li>
+            <strong>Job input.</strong>
+            <a href="../apps/web/src/features/job-input/components/JobStep.tsx"
+              ><code>JobStep</code></a
+            >
+            stores <code>wizard.jobText</code>.
+          </li>
+          <li>
+            <strong>Key and provider.</strong>
+            <a href="../apps/web/src/features/provider-settings/components/ProviderStep.tsx"
+              ><code>ProviderStep</code></a
+            >
+            edits <code>settings</code> (provider, optional custom model, key). The key is held in
+            memory and mirrored to <code>sessionStorage</code>, or <code>localStorage</code> if the
+            user opts in (<a href="../apps/web/src/lib/storage.ts"><code>storage.ts</code></a
+            >).
+            <a href="../apps/web/src/features/provider-settings/hooks/useLlmCalls.ts"
+              ><code>useAnalyze</code></a
+            >
+            calls <code>completeJson</code> with <code>ANALYZE_SYSTEM</code> and
+            <code>AnalysisSchema</code>, then runs the result through core's
+            <strong><code>finalizeAnalysis</code></strong> (<a
+              href="../packages/core/src/keywords/questions.ts"
+              ><code>keywords/questions.ts</code></a
+            >): the model's parse of the resume is kept, but the must-have <code>gaps</code> are
+            recomputed with our own matcher, and the interview is rebuilt as one question per
+            uncovered keyword (<code>buildInterview</code>: related keywords grouped, at most 8,
+            plus up to 2 of the model's own non-keyword questions). Setting a new analysis clears
+            old answers and skipped keywords.
+          </li>
+          <li>
+            <strong>Interview.</strong>
+            <a href="../apps/web/src/features/interview/components/InterviewStep.tsx"
+              ><code>InterviewStep</code></a
+            >
+            shows the questions with progress (<code>interviewProgress</code>), a per-keyword "I
+            have not used this" toggle (stored as <code>wizard.skippedKeywords</code>) and the
+            <strong>freedom</strong> level (strict, reframe, bridge). <code>useGenerate</code> sends
+            the answers using
+            <a href="../apps/web/src/features/interview/prompts.ts"
+              ><code>buildGenerateUser</code></a
+            >, which adds <code>keyword_answers</code> (the user's own words per keyword) and
+            <code>skipped_keywords</code> (never to be mentioned), together with
+            <code>generateSystem(freedom)</code>, validated by <code>GenerationSchema</code>.
+            <code>wizard.setGeneration</code> stores the resume, cover letter and suggested projects
+            and bumps <code>resumeRev</code>.
+          </li>
+          <li>
+            <strong>Editor.</strong>
+            <a href="../apps/web/src/features/editor/components/EditorStep.tsx"
+              ><code>EditorStep</code></a
+            >
+            shows
+            <a href="../apps/web/src/features/editor/components/ResumeForm.tsx"
+              ><code>ResumeForm</code></a
+            >
+            (react-hook-form) beside
+            <a href="../apps/web/src/features/pdf/PdfPreview.tsx"><code>PdfPreview</code></a
+            >. The form writes valid values back to the wizard store on every change; the preview
+            re-renders from the store (debounced). Side tools: the ATS panel (keyword coverage; each
+            missing keyword is a clickable pill and <strong>Fix all</strong> walks through them, see
+            below), tighten, click-to-edit rewrite, template/accent/fit/section order.
+          </li>
+          <li>
+            <strong>Export.</strong>
+            <a href="../apps/web/src/features/export/export.ts"><code>export.ts</code></a> builds
+            the PDF with the same <code>renderPdf</code> the preview uses, or <code>.tex</code> and
+            <code>.json</code>.
+          </li>
+        </ol>
+        <p>
+          The five wizard steps are gated by
+          <a href="../apps/web/src/stores/gating.ts"><code>stores/gating.ts</code></a>
+          (<code>canEnter</code>): you cannot reach a step until the previous ones have what they
+          need.
+        </p>
+        <h3 id="what-happens-inside-the-editor">What happens inside the editor</h3>
+        <pre><code>form edit ──► wizard.resume ──► renderPdf(kind, resume, letter, layout)
+                                   │  pruneBlankEntries → simplifyDeep (WinAnsi)
+                                   │  react-pdf ResumeDocument (theme + scale)
+                                   │  fit on: build, count pages, binary-search scale
+                                   ▼
+                            PDF blob ──► pdf.js canvas + invisible text layer
+                                              │ click / double-click / selection
+                                              ▼
+                  groupLines → resolveTarget (pick.ts) ──► core buildFieldIndex / matchSelection
+                                              │
+                  ┌───────────────────────────┴──────────────┐
+                  ▼                                          ▼
+      focus store request: scroll + focus +        RewritePopover: useRewrite → completeJson
+      flash the form field (ResumeForm)            → checkFieldRewrite → focus.bridge.applyText</code></pre>
+        <h3 id="what-happens-when-you-fix-a-missing-keyword">
+          What happens when you fix a missing keyword
+        </h3>
+        <p>
+          The AI only ever sees evidence lines from the resume or profile, or the user's own
+          attested note. The user can also type the bullet themselves and skip the AI entirely. See
+          the <a href="#keyword-drafts-and-the-heuristic-guard">guard gotcha</a>.
+        </p>
+        <h2 id="monorepo-map">Monorepo map</h2>
+        <p>
+          pnpm workspace (<a href="../pnpm-workspace.yaml"><code>pnpm-workspace.yaml</code></a
+          >); TypeScript config shared via
+          <a href="../tsconfig.base.json"><code>tsconfig.base.json</code></a
+          >.
+        </p>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Path</th>
+                <th>What lives there</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="../packages/core/src"><code>packages/core</code></a>
+                </td>
+                <td>
+                  Framework-free logic. Imported as <code>@resume-forge/core</code> (source exports,
+                  no build step)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src"><code>apps/web</code></a>
+                </td>
+                <td>The React 19 + Vite + Tailwind v4 SPA</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/cli/src/main.ts"><code>packages/cli</code></a>
+                </td>
+                <td>
+                  Node CLI: <code>application.json</code> to <code>.tex</code> / PDF (tectonic or
+                  latexmk) plus an ATS report
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../.claude"><code>.claude/</code></a>
+                </td>
+                <td>
+                  Agent skills (<code>tailor-application</code>, <code>grill-intake</code>) and
+                  subagents for terminal workflows
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../.github"><code>.github/</code></a>
+                </td>
+                <td>Workflows, rulesets, dependabot, templates</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../scripts/check-bundle-size.mjs"><code>scripts/</code></a>
+                </td>
+                <td>Bundle budget check</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../examples/profile.example.json"><code>examples/</code></a>
+                </td>
+                <td>Example data</td>
+              </tr>
+              <tr>
+                <td><code>profile/</code>, <code>applications/</code></td>
+                <td>Personal, gitignored. The terminal agent workflow reads and writes them</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="packagescoresrc"><code>packages/core/src</code></h3>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>Key exports</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/schema/resume.ts"><code>schema/resume.ts</code></a>
+                </td>
+                <td>
+                  <code>ResumeSchema</code>, <code>CoverLetterSchema</code>, <code>JobSchema</code>,
+                  <code>AnalysisSchema</code>, <code>GenerationSchema</code>,
+                  <code>FreedomSchema</code> and inferred types. Lenient by design
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/schema/layout.ts"><code>schema/layout.ts</code></a>
+                </td>
+                <td>
+                  <code>LayoutSchema</code>, <code>TEMPLATES</code>, <code>ACCENTS</code>,
+                  <code>SECTION_IDS</code>, <code>visibleSections</code>,
+                  <code>pruneBlankEntries</code>, <code>moveItem</code>. Everything about sections,
+                  order and style
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/llm/client.ts"><code>llm/</code></a>
+                </td>
+                <td>
+                  <code>providers.ts</code> (provider registry),
+                  <code>client.ts</code> (<code>completeText</code>, <code>completeJson</code>),
+                  <code>json.ts</code> (<code>extractJson</code>), <code>errors.ts</code> (<code
+                    >LlmError</code
+                  >
+                  kinds)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/prompts/prompts.ts"
+                    ><code>prompts/prompts.ts</code></a
+                  >
+                </td>
+                <td>
+                  <code>ANALYZE_SYSTEM</code>, <code>generateSystem(freedom)</code>,
+                  <code>FREEDOM_RULES</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/ats/score.ts"><code>ats/score.ts</code></a>
+                </td>
+                <td>
+                  <code>scoreResume</code> (must-have keywords weigh 3x),
+                  <code>cleanJobKeywords</code>. Matching is delegated to
+                  <code>keywords/match.ts</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/keywords/match.ts"><code>keywords/</code></a>
+                </td>
+                <td>
+                  <code>match.ts</code>: <code>containsKeyword</code>,
+                  <code>keywordKeys</code> (plural/stem folding, alias groups, filler such as
+                  "experience with" ignored). <code>aliases.ts</code>:
+                  <code>ALIAS_GROUPS</code> (true equivalents only),
+                  <code>KEYWORD_CATEGORIES</code>. <code>evidence.ts</code>:
+                  <code>findEvidence</code>, <code>jobContext</code>. <code>questions.ts</code>:
+                  <code>planKeywordQuestions</code>, <code>buildInterview</code>,
+                  <code>interviewProgress</code>, <code>finalizeAnalysis</code>.
+                  <code>draft.ts</code>: <code>draftBlockedReason</code>,
+                  <code>KeywordDraftSchema</code>, <code>checkKeywordDraft</code>,
+                  <code>planEvidenceDraft</code>, <code>applyKeywordDraft</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/tighten/tighten.ts"
+                    ><code>tighten/tighten.ts</code></a
+                  >
+                </td>
+                <td>
+                  <code>extractFacts</code>, <code>checkRewrite</code>,
+                  <code>collectTightenTargets</code>, <code>vetTightenEdits</code>,
+                  <code>applyTightenEdits</code>, <code>tightenPrompt</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/rewrite/fields.ts"><code>rewrite/</code></a>
+                </td>
+                <td>
+                  <code>fields.ts</code>: <code>buildFieldIndex</code>, <code>matchSelection</code>,
+                  <code>sectionFromHeading</code>, <code>buildContactIndex</code>.
+                  <code>rewrite.ts</code>: <code>rewriteFieldPrompt</code>,
+                  <code>checkFieldRewrite</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/cover/normalize.ts"
+                    ><code>cover/normalize.ts</code></a
+                  >
+                </td>
+                <td>
+                  <code>normalizeCoverLetter</code>: strips sign-offs and names models repeat in the
+                  body
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../packages/core/src/tex/tex.ts"><code>tex/tex.ts</code></a>
+                </td>
+                <td>
+                  <code>resumeToTex</code>, <code>coverLetterToTex</code>, <code>escapeTex</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="appswebsrc"><code>apps/web/src</code></h3>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>What</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/app/App.tsx"><code>app/</code></a>
+                </td>
+                <td>
+                  Shell: providers, header, stepper,
+                  <a href="../apps/web/src/app/routes/WizardPage.tsx"><code>WizardPage</code></a
+                  >, <code>useGate</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/stores/wizard.ts"><code>stores/</code></a>
+                </td>
+                <td>
+                  <code>wizard.ts</code>, <code>settings.ts</code>, <code>focus.ts</code>,
+                  <code>gating.ts</code> (Zustand)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <code>features/resume-input</code>, <code>job-input</code>,
+                  <code>provider-settings</code>, <code>interview</code>
+                </td>
+                <td>One folder per wizard step (components, hooks, prompt builders)</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/keywords/KeywordDialog.tsx"
+                    ><code>features/keywords</code></a
+                  >
+                </td>
+                <td>
+                  <code>KeywordDialog</code> (fix a missing keyword: evidence or own note, diff,
+                  accept) and <code>useKeywordDraft</code> (gate, model call, guard)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/editor/components/EditorStep.tsx"
+                    ><code>features/editor</code></a
+                  >
+                </td>
+                <td>
+                  <code>EditorStep</code>, <code>ResumeForm</code>, <code>CoverLetterForm</code>,
+                  sortable sections, <code>AtsPanel</code>, <code>SuggestedProjects</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/pdf/render.ts"><code>features/pdf</code></a>
+                </td>
+                <td>
+                  The PDF engine: <code>render.ts</code>, <code>documents.tsx</code>,
+                  <code>theme.ts</code>, <code>text.ts</code>, <code>pages.ts</code>,
+                  <code>pick.ts</code>, <code>PdfPreview.tsx</code>, pickers
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/tighten/TightenPanel.tsx"
+                    ><code>features/tighten</code></a
+                  >,
+                  <a href="../apps/web/src/features/rewrite/RewritePopover.tsx"
+                    ><code>rewrite</code></a
+                  >
+                </td>
+                <td>The two AI editing flows</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/export/export.ts"
+                    ><code>features/export</code></a
+                  >
+                </td>
+                <td>PDF, <code>.tex</code> and <code>.json</code> downloads</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/features/guide/components/GuidePage.tsx"
+                    ><code>features/guide</code></a
+                  >
+                </td>
+                <td>The "how to get an API key" page</td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/components/ui/button.tsx"><code>components/ui</code></a>
+                </td>
+                <td>
+                  Primitives (Radix + class-variance-authority + Tailwind), with Storybook stories
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/lib/storage.ts"><code>lib/</code></a>
+                </td>
+                <td>
+                  <code>storage</code>, <code>pdf-extract</code>, <code>ocr</code>,
+                  <code>download</code>, <code>errors</code>, <code>cn</code>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="../apps/web/src/styles/index.css"><code>styles/index.css</code></a>
+                </td>
+                <td>Tailwind v4 <code>@theme</code> tokens (fonts, neutral ramp, accent)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Other places:
+          <a href="../apps/web/public/_headers"><code>apps/web/public/_headers</code></a> (security
+          headers and CSP),
+          <a href="../apps/web/e2e/helpers.ts"><code>apps/web/e2e</code></a> (Playwright),
+          <a href="../apps/web/wrangler.jsonc"><code>apps/web/wrangler.jsonc</code></a> (Cloudflare
+          Workers assets, SPA fallback).
+        </p>
+        <h2 id="guided-reading-order">Guided reading order</h2>
+        <p>About two to three hours, in this order. Each step builds on the last.</p>
+        <ol>
+          <li>
+            <a href="../README.md">README.md</a>, then <a href="../CLAUDE.md">CLAUDE.md</a> (project
+            rules) and <a href="architecture.md">architecture.md</a>.
+          </li>
+          <li>
+            <a href="../packages/core/src/schema/resume.ts"><code>schema/resume.ts</code></a
+            >: the data model. Everything else is a function of these types.
+          </li>
+          <li>
+            <a href="../packages/core/src/llm/client.ts"><code>llm/client.ts</code></a> and its
+            <a href="../packages/core/src/llm/client.test.ts">test</a>: how a provider call, JSON
+            extraction, Zod validation and the single retry work. Then
+            <a href="../packages/core/src/prompts/prompts.ts"><code>prompts.ts</code></a
+            >: note the freedom levels.
+          </li>
+          <li>
+            <a href="../apps/web/src/stores/wizard.ts"><code>stores/wizard.ts</code></a> and
+            <a href="../apps/web/src/stores/gating.ts"><code>gating.ts</code></a
+            >: persisted state and step rules.
+          </li>
+          <li>
+            <a href="../apps/web/src/features/provider-settings/hooks/useLlmCalls.ts"
+              ><code>useLlmCalls.ts</code></a
+            >
+            and <a href="../apps/web/src/app/routes/WizardPage.tsx"><code>WizardPage.tsx</code></a
+            >: how steps connect to core.
+          </li>
+          <li>
+            <a href="../packages/core/src/schema/layout.ts"><code>schema/layout.ts</code></a
+            >: templates, accents, sections, <code>visibleSections</code>.
+          </li>
+          <li>
+            <a href="../apps/web/src/features/pdf/render.ts"><code>pdf/render.ts</code></a
+            >, then <a href="../apps/web/src/features/pdf/theme.ts"><code>theme.ts</code></a> and
+            <a href="../apps/web/src/features/pdf/documents.tsx"><code>documents.tsx</code></a
+            >: how a <code>Resume</code> becomes a PDF, including the fit search.
+          </li>
+          <li>
+            <a href="../apps/web/src/features/editor/components/EditorStep.tsx"
+              ><code>EditorStep.tsx</code></a
+            >
+            and
+            <a href="../apps/web/src/features/editor/components/ResumeForm.tsx"
+              ><code>ResumeForm.tsx</code></a
+            >: the form, the store bridge and the focus requests.
+          </li>
+          <li>
+            <a href="../apps/web/src/features/pdf/PdfPreview.tsx"><code>PdfPreview.tsx</code></a
+            >, <a href="../apps/web/src/features/pdf/pick.ts"><code>pick.ts</code></a
+            >, <a href="../apps/web/src/stores/focus.ts"><code>stores/focus.ts</code></a> and core
+            <a href="../packages/core/src/rewrite/fields.ts"><code>rewrite/fields.ts</code></a
+            >: click-to-edit. The hardest part of the code; read the tests (<a
+              href="../apps/web/src/features/pdf/pick.test.ts"
+              ><code>pick.test.ts</code></a
+            >) alongside.
+          </li>
+          <li>
+            <a href="../packages/core/src/keywords/match.ts"><code>keywords/match.ts</code></a
+            >,
+            <a href="../packages/core/src/keywords/questions.ts"><code>questions.ts</code></a> and
+            <a href="../packages/core/src/keywords/draft.ts"><code>draft.ts</code></a
+            >: how keyword coverage, the interview and AI keyword drafts work (read their tests
+            alongside).
+          </li>
+          <li>
+            <a href="../packages/core/src/tighten/tighten.ts"><code>tighten.ts</code></a> and
+            <a href="../packages/core/src/rewrite/rewrite.ts"><code>rewrite.ts</code></a
+            >: how AI edits are fact-checked.
+          </li>
+          <li>
+            <a href="../apps/web/e2e/helpers.ts"><code>e2e/helpers.ts</code></a> and
+            <a href="../apps/web/e2e/wizard.spec.ts"><code>wizard.spec.ts</code></a
+            >: the whole app, as a test.
+          </li>
+          <li>
+            <a href="../.github/workflows/ci.yml"><code>ci.yml</code></a> and
+            <a href="ci-cd.md">docs/ci-cd.md</a>: what gates a merge.
+          </li>
+        </ol>
+        <h2 id="where-do-i-look-when">Where do I look when...</h2>
+        <div class="filter">
+          <label for="q">Filter</label
+          ><input
+            id="q"
+            type="search"
+            placeholder="e.g. pdf, csp, provider, ats"
+            autocomplete="off"
+          /><span id="count" aria-live="polite"></span>
+        </div>
+        <div class="tw">
+          <table id="lookup">
+            <thead>
+              <tr>
+                <th>When...</th>
+                <th>Look at</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A PDF looks wrong (spacing, fonts, overflow, colours)</td>
+                <td>
+                  <a href="../apps/web/src/features/pdf/documents.tsx"
+                    ><code>features/pdf/documents.tsx</code></a
+                  >
+                  and <a href="../apps/web/src/features/pdf/theme.ts"><code>theme.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Odd characters or missing glyphs in the PDF</td>
+                <td>
+                  <a href="../apps/web/src/features/pdf/text.ts"><code>pdf/text.ts</code></a> (<code
+                    >simplifyForPdf</code
+                  >
+                  and its replacement table)
+                </td>
+              </tr>
+              <tr>
+                <td>"Fit to one page" shrinks too much or not enough</td>
+                <td>
+                  <a href="../apps/web/src/features/pdf/render.ts"><code>pdf/render.ts</code></a>
+                  (search), <code>theme.ts</code> (<code>FIT_SCALES</code>, <code>scaleTheme</code>,
+                  <code>MIN_BODY_PT</code>),
+                  <a href="../apps/web/src/features/pdf/pages.ts"><code>pages.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Clicking the preview does not jump to the right field</td>
+                <td>
+                  <a href="../apps/web/src/features/pdf/pick.ts"><code>pdf/pick.ts</code></a> (line
+                  grouping, <code>resolveTarget</code>), core
+                  <a href="../packages/core/src/rewrite/fields.ts"
+                    ><code>rewrite/fields.ts</code></a
+                  >
+                  (<code>buildFieldIndex</code>, matching)
+                </td>
+              </tr>
+              <tr>
+                <td>Jump happens but the field is not focused or flashed</td>
+                <td>
+                  <a href="../apps/web/src/features/editor/components/ResumeForm.tsx"
+                    ><code>ResumeForm.tsx</code></a
+                  >
+                  focus effect,
+                  <a href="../apps/web/src/stores/focus.ts"><code>stores/focus.ts</code></a>
+                  (<code>fieldElementId</code>)
+                </td>
+              </tr>
+              <tr>
+                <td>Accepting an AI rewrite does not change the form</td>
+                <td>
+                  <code>focus.ts</code> <code>bridge.applyText</code>,
+                  <a href="../apps/web/src/features/rewrite/useRewrite.ts"
+                    ><code>useRewrite.ts</code></a
+                  >,
+                  <a href="../apps/web/src/features/rewrite/RewritePopover.tsx"
+                    ><code>RewritePopover.tsx</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>A rewrite is rejected ("Added the number...")</td>
+                <td>
+                  core
+                  <a href="../packages/core/src/rewrite/rewrite.ts"
+                    ><code>checkFieldRewrite</code></a
+                  >
+                  and
+                  <a href="../packages/core/src/tighten/tighten.ts"><code>extractFacts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>ATS score or keyword coverage</td>
+                <td>
+                  core <a href="../packages/core/src/ats/score.ts"><code>ats/score.ts</code></a
+                  >; UI in
+                  <a href="../apps/web/src/features/editor/components/AtsPanel.tsx"
+                    ><code>AtsPanel.tsx</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>ATS says 0% or a keyword will not match</td>
+                <td>
+                  core
+                  <a href="../packages/core/src/keywords/match.ts"
+                    ><code>keywords/match.ts</code></a
+                  >
+                  (tokenising, stemming) and
+                  <a href="../packages/core/src/keywords/aliases.ts"><code>aliases.ts</code></a>
+                  (add an alias group); then <code>cleanJobKeywords</code> in
+                  <code>ats/score.ts</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Interview asks too few (or too many) questions</td>
+                <td>
+                  core
+                  <a href="../packages/core/src/keywords/questions.ts"
+                    ><code>keywords/questions.ts</code></a
+                  >
+                  (<code>planKeywordQuestions</code>, <code>MAX_KEYWORD_QUESTIONS</code>,
+                  <code>finalizeAnalysis</code>); progress UI in
+                  <a href="../apps/web/src/features/interview/components/InterviewStep.tsx"
+                    ><code>InterviewStep.tsx</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>AI keyword draft rejected, or the AI button is disabled</td>
+                <td>
+                  core
+                  <a href="../packages/core/src/keywords/draft.ts"
+                    ><code>keywords/draft.ts</code></a
+                  >
+                  (<code>checkKeywordDraft</code> for rejections,
+                  <code>draftBlockedReason</code> for the gate),
+                  <code>evidence.ts</code> (<code>findEvidence</code>); UI in
+                  <a href="../apps/web/src/features/keywords/KeywordDialog.tsx"
+                    ><code>KeywordDialog.tsx</code></a
+                  >
+                  and
+                  <a href="../apps/web/src/features/keywords/useKeywordDraft.ts"
+                    ><code>useKeywordDraft.ts</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>Model output is wrong, missing fields, or not JSON</td>
+                <td>
+                  <a href="../packages/core/src/prompts/prompts.ts"
+                    ><code>prompts/prompts.ts</code></a
+                  >, <a href="../packages/core/src/llm/json.ts"><code>llm/json.ts</code></a
+                  >, <code>completeJson</code> in
+                  <a href="../packages/core/src/llm/client.ts"><code>client.ts</code></a
+                  >, schemas in
+                  <a href="../packages/core/src/schema/resume.ts"><code>schema/resume.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>A provider returns 401 / 429 / CORS errors</td>
+                <td>
+                  <a href="../packages/core/src/llm/client.ts"><code>llm/client.ts</code></a> (<code
+                    >postJson</code
+                  >
+                  maps status to <code>LlmError</code> kind),
+                  <a href="../packages/core/src/llm/errors.ts"><code>llm/errors.ts</code></a
+                  >, <a href="../apps/web/src/lib/errors.ts"><code>lib/errors.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Add or change a provider, default model, or key link</td>
+                <td>
+                  <a href="../packages/core/src/llm/providers.ts"><code>llm/providers.ts</code></a
+                  >, <code>client.ts</code>, <code>public/_headers</code>,
+                  <a href="../apps/web/src/features/guide/components/GuidePage.tsx"
+                    ><code>GuidePage.tsx</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>The app works in dev but a request is blocked in production</td>
+                <td>
+                  <a href="../apps/web/public/_headers"><code>apps/web/public/_headers</code></a>
+                  (CSP <code>connect-src</code>, <code>script-src</code>, <code>worker-src</code>),
+                  then <a href="../apps/web/e2e/csp.spec.ts"><code>e2e/csp.spec.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Saved draft is lost, reset, or fails to load</td>
+                <td>
+                  <a href="../apps/web/src/stores/wizard.ts"><code>stores/wizard.ts</code></a>
+                  (<code>PersistedWizardSchema</code>, <code>merge</code>),
+                  <a href="../apps/web/src/lib/storage.ts"><code>lib/storage.ts</code></a>
+                  (<code>STORAGE_KEYS</code>)
+                </td>
+              </tr>
+              <tr>
+                <td>API key persistence / "remember" behaviour</td>
+                <td>
+                  <a href="../apps/web/src/stores/settings.ts"><code>stores/settings.ts</code></a
+                  >, <code>keyStore</code> in <code>storage.ts</code>
+                </td>
+              </tr>
+              <tr>
+                <td>A step is locked or unlocked unexpectedly</td>
+                <td>
+                  <a href="../apps/web/src/stores/gating.ts"><code>stores/gating.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Form shows stale data after an AI edit or "Clear data"</td>
+                <td>
+                  <code>resumeRev</code> / <code>epoch</code> keys:
+                  <a href="../apps/web/src/features/editor/components/EditorStep.tsx"
+                    ><code>EditorStep.tsx</code></a
+                  >,
+                  <a href="../apps/web/src/app/routes/WizardPage.tsx"
+                    ><code>WizardPage.tsx</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>PDF upload, text extraction or OCR</td>
+                <td>
+                  <a href="../apps/web/src/lib/pdf-extract.ts"><code>lib/pdf-extract.ts</code></a
+                  >, <a href="../apps/web/src/lib/ocr.ts"><code>lib/ocr.ts</code></a
+                  >,
+                  <a href="../apps/web/src/features/resume-input/hooks/useResumeImport.ts"
+                    ><code>useResumeImport.ts</code></a
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><code>.tex</code> export or the CLI</td>
+                <td>
+                  core <a href="../packages/core/src/tex/tex.ts"><code>tex/tex.ts</code></a
+                  >, <a href="../packages/cli/src/main.ts"><code>packages/cli/src/main.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Colours, fonts, dark mode in the app UI</td>
+                <td>
+                  <a href="../apps/web/src/styles/index.css"><code>styles/index.css</code></a>
+                  (<code>@theme</code>), <code>components/ui/*</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Section reorder / hide</td>
+                <td>
+                  <a href="../apps/web/src/features/editor/components/sortable.tsx"
+                    ><code>sortable.tsx</code></a
+                  >, core <code>visibleSections</code>, <code>normalizeOrder</code>
+                </td>
+              </tr>
+              <tr>
+                <td>CI is failing</td>
+                <td>
+                  <a href="../.github/workflows/ci.yml"><code>.github/workflows/ci.yml</code></a
+                  >, <a href="ci-cd.md">ci-cd.md</a>; reproduce with <code>pnpm check:ci</code> (and
+                  <code>pnpm e2e</code>)
+                </td>
+              </tr>
+              <tr>
+                <td>Deploy or rollback</td>
+                <td>
+                  <a href="../.github/workflows/deploy.yml"><code>deploy.yml</code></a
+                  >, <a href="../apps/web/wrangler.jsonc"><code>wrangler.jsonc</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Release notes or version</td>
+                <td>
+                  <a href="../release-please-config.json"><code>release-please-config.json</code></a
+                  >, <a href="../.github/workflows/release.yml"><code>release.yml</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>Bundle too big</td>
+                <td>
+                  <a href="../scripts/check-bundle-size.mjs"
+                    ><code>scripts/check-bundle-size.mjs</code></a
+                  >, <a href="../apps/web/vite.config.ts"><code>vite.config.ts</code></a>
+                </td>
+              </tr>
+              <tr>
+                <td>The terminal (agent) workflow</td>
+                <td>
+                  <a href="../.claude/skills/tailor-application/SKILL.md"
+                    ><code>.claude/skills/tailor-application</code></a
+                  >, <a href="../.claude/agents"><code>.claude/agents</code></a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="key-design-decisions-and-gotchas">Key design decisions and gotchas</h2>
+        <p>These are the things that surprise people. Each links to the code that implements it.</p>
+        <h3 id="no-server-direct-provider-calls">No server, direct provider calls</h3>
+        <p>
+          LaTeX cannot run in a Worker and a proxy would handle users' keys, so the Worker only
+          serves static files (<a href="../apps/web/wrangler.jsonc"><code>wrangler.jsonc</code></a
+          >). Anthropic is called with the
+          <code>anthropic-dangerous-direct-browser-access</code> header; Gemini takes the key in
+          <code>x-goog-api-key</code>; the others use a Bearer header. Keys are never put in URLs.
+          OpenRouter is called without <code>response_format</code>; the other OpenAI-compatible
+          providers send <code>json_object</code>.
+        </p>
+        <h3 id="zod-everywhere-and-lenient">Zod everywhere, and lenient</h3>
+        <p>
+          Model output and persisted state are parsed with schemas in core. They use defaults and
+          <code>.catch</code> so a missing field never crashes the app, and
+          <code>completeJson</code> retries once, feeding the validation error back to the model.
+          <a href="../apps/web/src/stores/wizard.ts"><code>PersistedWizardSchema</code></a> wraps
+          every persisted field in <code>.catch(default)</code> and the store's
+          <code>merge</code> parses the stored blob, so a corrupted or old draft degrades to
+          defaults instead of breaking the app. Storage keys are versioned
+          (<code>rf.wizard.v1</code>); a breaking schema change needs a new key or a tolerant
+          schema.
+        </p>
+        <h3 id="the-pdf-is-the-preview">The PDF is the preview</h3>
+        <p>
+          <a href="../apps/web/src/features/pdf/render.ts"><code>renderPdf</code></a> builds a real
+          PDF with <code>@react-pdf/renderer</code> (lazy-loaded so it stays out of the entry
+          bundle). The preview is that same PDF drawn by pdf.js, with an invisible text layer on
+          top, so what you see is exactly what you download, and the text is real and selectable
+          (good for ATS). There is no separate HTML layout that could drift.
+        </p>
+        <h3 id="fit-to-one-page-is-a-search-not-a-css-trick">
+          Fit to one page is a search, not a CSS trick
+        </h3>
+        <p>
+          With <code>layout.fit</code> on, <code>renderPdf</code> builds at scale 1, and if it is
+          more than one page it builds at the smallest scale (<code>FIT_SCALES</code>, 1 down to 0.7
+          in 0.03 steps), then <strong>binary-searches</strong> the largest scale that fits. This
+          works because page count never rises as scale falls. <code>scaleTheme</code> shrinks
+          spacing and margins freely but stops body text at <code>MIN_BODY_PT</code> (9 pt) and
+          margins at <code>MIN_PAD_PT</code>; if it still overflows the result is
+          <code>fit: "overflow"</code> and the preview suggests the tighten flow or trimming
+          content. Pages are counted by reading <code>/Count</code> from the PDF page tree (<a
+            href="../apps/web/src/features/pdf/pages.ts"
+            ><code>pages.ts</code></a
+          >), which relies on the writer leaving that tree uncompressed.
+        </p>
+        <h3 id="simplifyforpdf-and-the-winansi-limit">
+          <code>simplifyForPdf</code> and the WinAnsi limit
+        </h3>
+        <p>
+          The built-in PDF fonts (Times, Helvetica) only cover Windows-1252, which keeps the file
+          tiny and parseable.
+          <a href="../apps/web/src/features/pdf/text.ts"><code>simplifyForPdf</code></a> maps what
+          it can (arrows to <code>-&gt;</code>, non-breaking spaces, diacritics stripped when the
+          base letter is in range), drops zero-width characters silently, and reports anything else
+          in <code>lost</code> so the UI can warn instead of printing boxes. If you want to support
+          more scripts you need embedded fonts, which is a deliberate trade-off against size and
+          simplicity. Everything is simplified in one place (<code>simplifyDeep</code> in
+          <code>render.ts</code>) before drawing.
+        </p>
+        <h3 id="the-preview-dom-is-imperative">The preview DOM is imperative</h3>
+        <p>
+          <code>PdfPreview</code> does not render pages through React. It paints canvases and text
+          layers into a host <code>div</code> with <code>replaceChildren</code>, and only swaps them
+          in when the new set is ready so nothing flashes. Stale runs are tracked with a
+          <code>run.stale</code> flag and the pdf.js document is always destroyed in
+          <code>finally</code>. Latest props needed inside event handlers are kept in a
+          <code>live</code> ref. When changing it, think about races: a new render can start while
+          an old one is still painting.
+        </p>
+        <h3 id="click-to-field-mapping-is-text-matching">
+          Click-to-field mapping is text matching
+        </h3>
+        <p>
+          There are no coordinates linking a PDF run to a form field.
+          <a href="../apps/web/src/features/pdf/pick.ts"><code>pick.ts</code></a> groups text-layer
+          runs into visual lines (aware of two-column templates), finds the section heading above
+          the click, and matches the line text against
+          <a href="../packages/core/src/rewrite/fields.ts"><code>buildFieldIndex</code></a
+          >, which lists every editable string with its form field id and, for bullets, its line
+          index. Indexes are <strong>original</strong> array indexes so blank entries (which the PDF
+          prunes) do not shift anything. Headings are matched with spaces removed because some
+          templates letter-space them. A wrapped bullet is retried joined with its neighbour line.
+          Facts (dates, employers, schools) only navigate; only the summary and bullets can be
+          rewritten.
+        </p>
+        <h3 id="resumeform-remounts-by-key"><code>ResumeForm</code> remounts by key</h3>
+        <p>
+          The form (react-hook-form) is the source of truth while mounted and copies valid values to
+          the wizard store on each change. When the resume changes from outside the form (new
+          generation, adding a suggested project, undoing an AI edit), the store bumps
+          <code>resumeRev</code> and <code>EditorStep</code> renders
+          <code>&lt;ResumeForm key={rev} /&gt;</code>, so the form reloads from the store. Use
+          <code>replaceResume</code> (which bumps <code>resumeRev</code>) for external replacements
+          and <code>setResume</code> for edits that came from the form. Similarly
+          <code>settings.epoch</code> keys the wizard so "Clear all data" resets every form.
+        </p>
+        <h3 id="the-focus-store">The focus store</h3>
+        <p>
+          <a href="../apps/web/src/stores/focus.ts"><code>stores/focus.ts</code></a> is a small
+          non-persisted channel between the preview and the form.
+          <code>requestFocus(fieldId, line)</code> posts a request with a <code>nonce</code>;
+          <code>ResumeForm</code> unhides the section if needed, waits (up to about 60 frames) for
+          the element with id <code>fieldElementId(fieldId)</code>, focuses it, selects the line,
+          scrolls and flashes it, then calls <code>settle(nonce)</code>. The form also registers a
+          <code>bridge.applyText</code> so an accepted rewrite updates the form (not just the
+          store), which keeps the form, the store and the preview consistent.
+        </p>
+        <h3 id="fact-checks-live-in-code-not-prompts">Fact checks live in code, not prompts</h3>
+        <p>
+          Prompts ask the model not to invent things, but
+          <a href="../packages/core/src/tighten/tighten.ts"><code>checkRewrite</code></a> and
+          <a href="../packages/core/src/rewrite/rewrite.ts"><code>checkFieldRewrite</code></a>
+          enforce it: every number and named thing (tools, acronyms, companies) in the original must
+          survive, and none may appear that the resume does not already contain. Rejected edits are
+          counted and shown to the user. Any new AI editing flow must run its output through a check
+          like this.
+        </p>
+        <h3 id="keyword-drafts-and-the-heuristic-guard">Keyword drafts and the heuristic guard</h3>
+        <p>
+          The AI may write a keyword into the resume only from the user's own material.
+          <a href="../packages/core/src/keywords/draft.ts"><code>draftBlockedReason</code></a>
+          refuses to call the model unless there are evidence lines from the resume or profile, or a
+          note the user attested to ("I have real experience") with at least a few words. The reply
+          then goes through <code>checkKeywordDraft</code>: one clean line, contains the keyword, no
+          number or named thing the sources lack, no overclaim words (expert, production, led,
+          years...) the sources lack, little new wording, and every fact of a reworded original
+          preserved. The user then sees a diff and chooses Accept or Reject, with Undo afterwards.
+          <strong>The guard is a heuristic, not a proof.</strong> It catches invented numbers, tools
+          and rank claims, but it cannot judge whether a sentence is semantically true. That is why
+          the human-accepted diff is part of the design and not optional. Any new AI-writing feature
+          needs both layers.
+        </p>
+        <h3 id="question-ids-are-answer-keys">Question ids are answer keys</h3>
+        <p>
+          Interview answers are stored as <code>answers[question.id]</code> in the wizard store, and
+          <code>interviewProgress</code> and <code>interviewNoteFor</code> look questions up the
+          same way. <code>buildInterview</code> therefore assigns ids itself (<code>kw-1</code>,
+          <code>kw-2</code>, ... for keyword questions and <code>q1</code>, <code>q2</code> for the
+          model's extras) and never trusts the model's ids, which can repeat or collide. If you add
+          a new source of questions, keep ids unique and stable within one analysis; a new analysis
+          clears answers because the ids restart.
+        </p>
+        <h3 id="matching-is-deterministic-not-the-models-opinion">
+          Matching is deterministic, not the model's opinion
+        </h3>
+        <p>
+          Coverage and the interview's <code>gaps</code> come from <code>keywords/match.ts</code>,
+          so the same resume always scores the same. Matching folds plurals and
+          <code>-ing</code>/<code>-ed</code>, ignores filler ("experience with", "strong ...
+          skills") and treats alias groups as equal. Aliases contain only true equivalents (an
+          abbreviation or respelling): Docker does not evidence Kubernetes, and "Go" is left out
+          because it is an ordinary word. <code>ats/score.ts</code> no longer exports
+          <code>resumeText</code>; the keywords module has <code>resumeLines</code> and
+          <code>indexText</code> instead.
+        </p>
+        <h3 id="csp-and-data-in-connect-src">
+          CSP and <code>data:</code> in <code>connect-src</code>
+        </h3>
+        <p>
+          Production headers in <a href="../apps/web/public/_headers"><code>_headers</code></a> are
+          strict. Notable entries: <code>connect-src</code> lists only the five provider origins
+          plus the CDN and OCR language-data hosts; it includes <code>data:</code> because pdf.js
+          and OCR fetch <code>data:</code> URLs; <code>script-src</code> allows
+          <code>'wasm-unsafe-eval'</code> for OCR; <code>worker-src</code> allows
+          <code>blob:</code>. A new network destination fails silently in production if you forget
+          it. <a href="../apps/web/e2e/csp.spec.ts"><code>e2e/csp.spec.ts</code></a> reads the real
+          header file and fails on any violation across the wizard, preview and download, so run it
+          after touching anything that loads a resource.
+        </p>
+        <h3 id="e2e-server-and-the-vite-lock">E2E server and the Vite lock</h3>
+        <p>
+          <code>pnpm e2e</code> runs
+          <code>pnpm build &amp;&amp; pnpm preview --port 4173 --strictPort</code> as its web
+          server, with a single worker. A build rewrites <code>apps/web/dist</code>, so do not run
+          it while another preview serves the same folder, and stop any stale preview on port 4173
+          (locally Playwright reuses an existing server). One machine-specific quirk: on the
+          maintainer's machine a second Vite instance for the same project can be blocked by a lock,
+          and <code>vite preview</code> accepts <code>--bypass-lock</code> to get past it. This is
+          not a repository feature and most setups never see it. See
+          <a href="../CONTRIBUTING.md#running-the-end-to-end-tests">CONTRIBUTING.md</a>.
+        </p>
+        <h3 id="tailwind-v4-tokens">Tailwind v4 tokens</h3>
+        <p>
+          There is no <code>tailwind.config</code>. Tokens live in the <code>@theme</code> block of
+          <a href="../apps/web/src/styles/index.css"><code>styles/index.css</code></a> (fonts, a
+          warm neutral ramp that overrides <code>slate</code>, the signal-yellow
+          <code>accent</code> scale, an easing curve). Dark mode is a class (<code
+            >@custom-variant dark</code
+          >) toggled from <code>settings.theme</code>. Prefer these tokens over arbitrary hex
+          values. Note that PDF colours are separate: they come from <code>theme.ts</code> and
+          <code>ACCENTS</code> in core, and every accent must reach 4.5:1 on white.
+        </p>
+        <h3 id="layout-and-the-latex-export">Layout and the LaTeX export</h3>
+        <p>
+          <code>Layout</code> (template, accent, fit, section order, hidden sections) is persisted
+          with the draft and shared: the PDF, the <code>.tex</code> export and the preview all call
+          core's <code>visibleSections</code>, so reordering and hiding behave the same everywhere.
+          The <code>.tex</code> export is a single design, so template and accent only affect the
+          PDF.
+        </p>
+        <h3 id="dependency-and-bundle-hygiene">Dependency and bundle hygiene</h3>
+        <p>
+          knip fails on unused files, exports and dependencies; madge fails on circular imports; the
+          bundle budget caps the entry chunk at 260 KB gzip. Heavy libraries
+          (<code>@react-pdf/renderer</code>, <code>pdfjs-dist</code> text layer,
+          <code>tesseract.js</code>) are dynamically imported.
+        </p>
+        <h2 id="glossary">Glossary</h2>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ATS</td>
+                <td>
+                  Applicant tracking system: software that parses resumes and filters on keywords.
+                  We keep output single-text-layer and plain
+                </td>
+              </tr>
+              <tr>
+                <td>Analysis</td>
+                <td>
+                  First model result: the parsed <code>profile</code>, the
+                  <code>job</code> (must-have and nice-to-have keywords), <code>gaps</code> and
+                  interview <code>questions</code>. <code>finalizeAnalysis</code> recomputes gaps
+                  and questions from our own matcher
+                </td>
+              </tr>
+              <tr>
+                <td>Generation</td>
+                <td>
+                  Second model result: tailored <code>resume</code>, <code>cover_letter</code>,
+                  <code>suggested_projects</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Freedom</td>
+                <td>
+                  How far the model may reframe: <code>strict</code> (restate only),
+                  <code>reframe</code> (re-angle real work), <code>bridge</code> (reframe plus
+                  project ideas for gaps)
+                </td>
+              </tr>
+              <tr>
+                <td>Bridge / suggested project</td>
+                <td>
+                  A small real project proposed for a skill gap. The user must build it before it
+                  goes on the resume; it is added with a "(personal project)" label
+                </td>
+              </tr>
+              <tr>
+                <td>Must-have / nice-to-have</td>
+                <td>
+                  Keyword tiers extracted from the job description; must-haves weigh 3x in the ATS
+                  score
+                </td>
+              </tr>
+              <tr>
+                <td>Alias group</td>
+                <td>
+                  Terms the matcher treats as the same keyword (<code>k8s</code> =
+                  <code>kubernetes</code>), in <code>keywords/aliases.ts</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Evidence</td>
+                <td>
+                  Lines in the resume or profile that already support a keyword; the only material
+                  the AI may reword from, besides the user's own attested note
+                </td>
+              </tr>
+              <tr>
+                <td>Skipped keyword</td>
+                <td>
+                  A keyword the user marked "I have not used this"; it is never written into the
+                  resume or cover letter
+                </td>
+              </tr>
+              <tr>
+                <td>Layout</td>
+                <td>Template, accent, fit toggle, section order and hidden sections</td>
+              </tr>
+              <tr>
+                <td>Template</td>
+                <td>
+                  A <code>Theme</code> in <code>theme.ts</code> (<code>classic</code>,
+                  <code>harvard</code>, <code>modern</code>, <code>deedy</code>);
+                  <code>deedy</code> is two-column
+                </td>
+              </tr>
+              <tr>
+                <td>Accent</td>
+                <td>
+                  Colour for the name and headings (<code>ACCENTS</code>), or <code>auto</code> for
+                  the template's own
+                </td>
+              </tr>
+              <tr>
+                <td>Fit</td>
+                <td>
+                  Shrinking spacing then text until the resume is one page, within readable floors
+                </td>
+              </tr>
+              <tr>
+                <td>Tighten</td>
+                <td>
+                  AI flow that shortens lines so the resume fits; edits are fact-checked and
+                  accepted one by one
+                </td>
+              </tr>
+              <tr>
+                <td>Rewrite</td>
+                <td>
+                  AI flow that rewords one summary or bullet for the job; opened by double-clicking
+                  or selecting text in the preview
+                </td>
+              </tr>
+              <tr>
+                <td>Field index</td>
+                <td>
+                  <code>buildFieldIndex(resume)</code>: every editable string with its form field
+                  id, used to map preview text to form fields
+                </td>
+              </tr>
+              <tr>
+                <td>Text layer</td>
+                <td>Invisible pdf.js spans over the preview canvas that make text clickable</td>
+              </tr>
+              <tr>
+                <td>Focus request</td>
+                <td>
+                  A message in the focus store asking the form to reveal, focus and flash a field
+                </td>
+              </tr>
+              <tr>
+                <td><code>resumeRev</code> / <code>epoch</code></td>
+                <td>
+                  Counters that force the form (and wizard) to remount when state changes from
+                  outside
+                </td>
+              </tr>
+              <tr>
+                <td>WinAnsi</td>
+                <td>Windows-1252, the character set of the built-in PDF fonts</td>
+              </tr>
+              <tr>
+                <td><code>ci-gate</code></td>
+                <td>The single required CI status check that aggregates all jobs</td>
+              </tr>
+              <tr>
+                <td>release-please</td>
+                <td>Bot that opens release PRs from Conventional Commits</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="your-first-contribution-traced">Your first contribution, traced</h2>
+        <p>
+          A good first issue: <strong>add a new accent colour</strong> (for example "Amber"). It
+          touches core, a test and the UI without any AI or PDF internals. Trace it:
+        </p>
+        <ol>
+          <li>
+            <strong>Find it.</strong> Search for <code>ACCENTS</code>: it is defined in
+            <a href="../packages/core/src/schema/layout.ts"><code>schema/layout.ts</code></a> as
+            <code>{ id, name, hex }</code> entries, and <code>AccentIdSchema</code> is built from
+            it, so the new id is accepted everywhere a stored layout is parsed.
+          </li>
+          <li>
+            <strong>Choose a hex that reads at 4.5:1 on white.</strong> The test "all read at 4.5:1
+            or better on white" in
+            <a href="../packages/core/src/schema/layout.test.ts"><code>layout.test.ts</code></a>
+            will fail otherwise. A dark amber such as <code>#b45309</code> is a plausible starting
+            point; check it with the test.
+          </li>
+          <li>
+            <strong>Add the entry</strong> to <code>ACCENTS</code>. Nothing else in the UI needs
+            changing:
+            <a href="../apps/web/src/features/pdf/ColorPicker.tsx"><code>ColorPicker.tsx</code></a>
+            maps over the list, and <code>themeFor</code> in
+            <a href="../apps/web/src/features/pdf/theme.ts"><code>theme.ts</code></a> applies
+            <code>accentHex(layout.accent)</code> to the name and headings (and Classic's rule).
+          </li>
+          <li>
+            <strong>Test it.</strong> Run <code>pnpm test</code> (the contrast test covers your
+            colour). Optionally add a case to
+            <a href="../apps/web/src/features/pdf/theme.test.ts"><code>theme.test.ts</code></a> that
+            <code>themeFor({ ...DEFAULT_LAYOUT, accent: "amber" })</code> returns the colour.
+          </li>
+          <li>
+            <strong>See it.</strong> <code>pnpm dev</code>, run the wizard with a fake resume (or
+            load a draft), open the editor and pick the colour; the PDF preview re-renders after the
+            debounce.
+          </li>
+          <li>
+            <strong>Check and commit.</strong> <code>pnpm check</code>, then
+            <code>git commit -m "feat(pdf): add an amber accent colour"</code>. The commit-msg hook
+            validates the message.
+          </li>
+          <li>
+            <strong>Open the PR</strong> using the template; paste a screenshot made with fake data.
+            CI runs, then a maintainer reviews.
+          </li>
+        </ol>
+        <p>
+          Other first-issue-sized changes: add an alias group to
+          <a href="../packages/core/src/keywords/aliases.ts"><code>keywords/aliases.ts</code></a>
+          (with a case in <code>match.test.ts</code>), add a character to the
+          <code>simplifyForPdf</code> replacement table (with a test in
+          <a href="../apps/web/src/features/pdf/text.test.ts"><code>text.test.ts</code></a
+          >), improve an error message in
+          <a href="../packages/core/src/llm/errors.ts"><code>errors.ts</code></a
+          >, add a test for an uncovered branch in
+          <a href="../packages/core/src/ats/score.ts"><code>ats/score.ts</code></a
+          >, or fix a typo in the docs.
+        </p>
+        <footer>
+          This page mirrors <a href="codebase-tour.md">docs/codebase-tour.md</a>. When you change
+          one, change the other.
+        </footer>
+      </main>
+    </div>
+    <script>
+      (function () {
+        var links = [].slice.call(document.querySelectorAll("nav.toc a"));
+        var heads = links
+          .map(function (a) {
+            return document.getElementById(a.getAttribute("href").slice(1));
+          })
+          .filter(Boolean);
+        function spy() {
+          var y = window.scrollY + 120,
+            cur = heads[0];
+          heads.forEach(function (h) {
+            if (h.offsetTop <= y) cur = h;
+          });
+          links.forEach(function (a) {
+            a.classList.toggle("on", cur && a.getAttribute("href") === "#" + cur.id);
+          });
+        }
+        window.addEventListener("scroll", spy, { passive: true });
+        spy();
+        var q = document.getElementById("q"),
+          t = document.getElementById("lookup"),
+          c = document.getElementById("count");
+        if (q && t) {
+          var rows = [].slice.call(t.tBodies[0].rows);
+          q.addEventListener("input", function () {
+            var v = q.value.toLowerCase().trim(),
+              n = 0;
+            rows.forEach(function (r) {
+              var ok = !v || r.textContent.toLowerCase().indexOf(v) > -1;
+              r.hidden = !ok;
+              if (ok) n++;
+            });
+            c.textContent = v ? n + " of " + rows.length + " shown" : "";
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

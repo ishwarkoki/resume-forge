@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="t d" font-family="\x27Bricolage Grotesque\x27, \x27Inter\x27, \x27Segoe UI\x27, system-ui, sans-serif">
+  <title id="t">Architecture at a glance</title>
+  <desc id="d">Three packages. apps/web, the React single-page app, and packages/cli, a Node command line tool, both depend on packages/core, which holds Zod schemas, LLM clients, prompts, ATS scoring and LaTeX export.</desc>
+  <rect x="1" y="1" width="1198" height="378" rx="22" fill="#0e0f11" stroke="#2e3035" stroke-width="2"/>
+  <g font-size="15" fill="#a9acb3">
+    <rect x="48" y="48" width="340" height="284" rx="16" fill="#17181b" stroke="#53565e" stroke-width="2"/>
+    <text x="72" y="90" font-size="22" font-weight="700" fill="#f7f6f2">apps/web</text>
+    <text x="72" y="116">React 19, Vite, Tailwind SPA</text>
+    <text x="72" y="160" fill="#f7f6f2">Wizard and editor UI</text><text x="72" y="190" fill="#f7f6f2">Canvas PDF preview</text><text x="72" y="220" fill="#f7f6f2">Click-to-edit, AI rewrite</text><text x="72" y="250" fill="#f7f6f2">PDF, .tex, .json export</text>
+    <text x="72" y="304">Deployed to Cloudflare Workers</text>
+    <rect x="812" y="48" width="340" height="284" rx="16" fill="#17181b" stroke="#53565e" stroke-width="2"/>
+    <text x="836" y="90" font-size="22" font-weight="700" fill="#f7f6f2">packages/cli</text>
+    <text x="836" y="116">Node command line tool</text>
+    <text x="836" y="160" fill="#f7f6f2">application.json in</text><text x="836" y="190" fill="#f7f6f2">.tex and PDF out</text><text x="836" y="220" fill="#f7f6f2">ATS report in the terminal</text>
+    <text x="836" y="304">Needs tectonic or LaTeX</text>
+    <rect x="430" y="108" width="340" height="224" rx="16" fill="#17181b" stroke="#ffd60a" stroke-width="2"/>
+    <text x="454" y="150" font-size="22" font-weight="700" fill="#ffd60a">packages/core</text>
+    <text x="454" y="176">Framework-free TypeScript, tested</text>
+  </g>
+  <g font-size="15" font-weight="600" fill="#f7f6f2">
+    <rect x="454" y="196" width="150" height="34" rx="9" fill="#212226"/><text x="529" y="218" text-anchor="middle">Zod schemas</text>
+    <rect x="616" y="196" width="130" height="34" rx="9" fill="#212226"/><text x="681" y="218" text-anchor="middle">LLM clients</text>
+    <rect x="454" y="240" width="150" height="34" rx="9" fill="#212226"/><text x="529" y="262" text-anchor="middle">Prompts</text>
+    <rect x="616" y="240" width="130" height="34" rx="9" fill="#212226"/><text x="681" y="262" text-anchor="middle">ATS scoring</text>
+    <rect x="454" y="284" width="150" height="34" rx="9" fill="#212226"/><text x="529" y="306" text-anchor="middle">LaTeX export</text>
+    <rect x="616" y="284" width="130" height="34" rx="9" fill="#212226"/><text x="681" y="306" text-anchor="middle">Rewrite, tighten</text>
+  </g>
+  <g stroke="#ffd60a" stroke-width="3" fill="none"><path d="M390 220H428"/><path d="M810 220H772"/><path d="M420 212L430 220L420 228"/><path d="M782 212L772 220L782 228"/></g>
+  <text x="600" y="84" text-anchor="middle" font-size="15" fill="#a9acb3">both apps import the same tested logic</text>
+</svg>

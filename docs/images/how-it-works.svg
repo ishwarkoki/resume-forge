@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1200 230" role="img" aria-labelledby="t d" font-family="\x27Bricolage Grotesque\x27, \x27Inter\x27, \x27Segoe UI\x27, system-ui, sans-serif">
+  <title id="t">How Resume Forge works</title>
+  <desc id="d">Six steps: add your resume, paste the job, add an AI key, the AI analyses the match, you answer a few honest questions, then edit the preview and export a PDF, LaTeX or JSON file.</desc>
+  <rect x="1" y="21" width="1198" height="228" rx="22" fill="#0e0f11" stroke="#2e3035" stroke-width="2"/>
+  <path d="M110 112H1090" stroke="#2e3035" stroke-width="3"/>
+  <g text-anchor="middle">
+    <g transform="translate(110 112)"><circle r="30" fill="#17181b" stroke="#ffd60a" stroke-width="2"/><text y="9" font-size="26" font-weight="700" fill="#ffd60a">1</text></g>
+    <g transform="translate(290 112)"><circle r="30" fill="#17181b" stroke="#ffd60a" stroke-width="2"/><text y="9" font-size="26" font-weight="700" fill="#ffd60a">2</text></g>
+    <g transform="translate(470 112)"><circle r="30" fill="#17181b" stroke="#ffd60a" stroke-width="2"/><text y="9" font-size="26" font-weight="700" fill="#ffd60a">3</text></g>
+    <g transform="translate(650 112)"><circle r="30" fill="#17181b" stroke="#ffd60a" stroke-width="2"/><text y="9" font-size="26" font-weight="700" fill="#ffd60a">4</text></g>
+    <g transform="translate(830 112)"><circle r="30" fill="#17181b" stroke="#ffd60a" stroke-width="2"/><text y="9" font-size="26" font-weight="700" fill="#ffd60a">5</text></g>
+    <g transform="translate(1010 112)"><circle r="30" fill="#ffd60a"/><text y="9" font-size="26" font-weight="700" fill="#08090a">6</text></g>
+    <g font-size="21" font-weight="700" fill="#f7f6f2">
+      <text x="110" y="184">Resume</text><text x="290" y="184">Job</text><text x="470" y="184">AI key</text><text x="650" y="184">Analyse</text><text x="830" y="184">Interview</text><text x="1010" y="184">Edit and export</text>
+    </g>
+    <g font-size="15" fill="#a9acb3">
+      <text x="110" y="210">Paste text or</text><text x="110" y="230">drop a PDF</text>
+      <text x="290" y="210">Paste the full</text><text x="290" y="230">job posting</text>
+      <text x="470" y="210">Pick a provider,</text><text x="470" y="230">paste your key</text>
+      <text x="650" y="210">Must-haves, gaps</text><text x="650" y="230">and questions</text>
+      <text x="830" y="210">Answer honestly,</text><text x="830" y="230">choose Reframe or Bridge</text>
+      <text x="1010" y="210">Live preview, ATS check,</text><text x="1010" y="230">PDF / .tex / .json</text>
+    </g>
+  </g>
+</svg>
