@@ -1,7 +1,7 @@
 {
   "name": "resume-forge",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tailor ATS-friendly resumes and cover letters to job descriptions, in the browser, bring your own AI key.",
   "license": "MIT",
   "type": "module",
