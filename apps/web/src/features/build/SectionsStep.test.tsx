@@ -18,8 +18,8 @@ describe("SectionsStep", () => {
   it("starts on Experienced and switches presets", async () => {
     const user = userEvent.setup();
     render(<SectionsStep />);
-    expect(screen.getByRole("radio", { name: "Experienced" })).toBeChecked();
-    await user.click(screen.getByRole("radio", { name: "Student or new grad" }));
+    expect(screen.getByRole("radio", { name: /^Experienced/ })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: /^Student or new grad/ }));
     expect(useBuild.getState().preset).toBe("student");
     expect(useBuild.getState().order[0]).toBe("education");
   });

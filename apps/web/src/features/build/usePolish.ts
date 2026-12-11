@@ -24,13 +24,17 @@ export interface PolishResult {
 
 /** The toast after drafting: honest about how many lines the AI was not allowed to change. */
 export function polishToast(out: PolishOutcome, wantedSummary: boolean): string {
-  const extra = wantedSummary && out.summary === "none" ? " Write a summary, or ask AI again." : "";
+  const extra =
+    wantedSummary && out.summary === "none"
+      ? " Write a summary, or double-click it in the preview to improve it."
+      : "";
   if (out.drafted === 0 && out.kept === 0) return `Your resume is ready to edit.${extra}`;
   if (out.drafted === 0) {
     return `We kept your own wording: the AI's version added things your notes don't say.${extra}`;
   }
-  if (out.kept === 0) return `Drafted ${out.drafted} lines from your notes.${extra}`;
-  return `Drafted ${out.drafted} lines. ${out.kept} kept in your words because the AI added things your notes don't say.${extra}`;
+  const lines = `${out.drafted} ${out.drafted === 1 ? "line" : "lines"}`;
+  if (out.kept === 0) return `Drafted ${lines} from your notes.${extra}`;
+  return `Drafted ${lines}. ${out.kept} kept in your words because the AI added things your notes don't say.${extra}`;
 }
 
 /** Hands a blank resume (only literally found contact details) to the editor: no AI involved. */

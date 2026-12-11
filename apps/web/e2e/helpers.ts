@@ -289,6 +289,92 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
+/** Lets finite entry animations settle so colours are read at rest. */
+async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
+/** Runs axe with only the color-contrast rule, explicitly enabled, over the whole page. */
+export async function expectNoContrastViolations(page: Page): Promise<void> {
+  await settleAnimations(page);
+  const results = await new AxeBuilder({ page })
+    .exclude("[data-sonner-toaster]")
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+  // The rule must really have run, not been skipped as inapplicable.
+  expect(results.passes.some((p) => p.id === "color-contrast")).toBe(true);
+}
+
+/**
+ * Direct WCAG contrast of the matching links or link-styled buttons' text against their effective background, which
+ * does not depend on axe's own sampling. Fails when no link matches, so a rename cannot hide it.
+ */
+export async function expectLinkContrast(
+  page: Page,
+  name: RegExp,
+  min = 4.5,
+): Promise<{ text: string; ratio: number }[]> {
+  await settleAnimations(page);
+  const found = await page.evaluate(
+    ({ source, flags }) => {
+      const re = new RegExp(source, flags);
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("no canvas");
+      const rgba = (css: string): [number, number, number, number] => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = "#000";
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        return [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0, (d[3] ?? 0) / 255];
+      };
+      const lum = (c: number[]) => {
+        const f = (v: number) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(c[0] ?? 0) + 0.7152 * f(c[1] ?? 0) + 0.0722 * f(c[2] ?? 0);
+      };
+      const backdrop = (el: Element): number[] => {
+        let bg: number[] = [255, 255, 255];
+        const chain: Element[] = [];
+        for (let n: Element | null = el; n; n = n.parentElement) chain.push(n);
+        for (const n of chain.reverse()) {
+          const c = rgba(getComputedStyle(n).backgroundColor);
+          const a = c[3];
+          bg = bg.map((v, i) => (c[i] ?? 0) * a + v * (1 - a));
+        }
+        return bg;
+      };
+      return Array.from(document.querySelectorAll("a, button"))
+        .filter((a) => re.test(a.textContent ?? "") && a.getClientRects().length > 0)
+        .map((a) => {
+          const fg = rgba(getComputedStyle(a).color);
+          const bg = backdrop(a);
+          const fgc = [0, 1, 2].map((i) => (fg[i] ?? 0) * fg[3] + (bg[i] ?? 0) * (1 - fg[3]));
+          const [hi, lo] = [Math.max(lum(fgc), lum(bg)), Math.min(lum(fgc), lum(bg))];
+          return { text: (a.textContent ?? "").trim(), ratio: (hi + 0.05) / (lo + 0.05) };
+        });
+    },
+    { source: name.source, flags: name.flags },
+  );
+  expect(found.length, `no visible link matches ${name}`).toBeGreaterThan(0);
+  for (const f of found) {
+    expect(f.ratio, `contrast of link "${f.text}"`).toBeGreaterThanOrEqual(min);
+  }
+  return found;
+}
+
 /** Walks the wizard with the mocked LLM until the interview step is showing. */
 export async function reachInterview(page: Page): Promise<void> {
   await page.goto("/");

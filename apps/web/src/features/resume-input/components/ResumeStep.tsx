@@ -29,7 +29,7 @@ export function ResumeStep({ deps }: { deps?: ImportDeps }) {
         </p>
         <Link
           to="/build"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-accent-600 dark:text-slate-50 dark:decoration-slate-600"
+          className="-mb-2 mt-1 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-accent-600 dark:text-slate-50 dark:decoration-slate-600"
         >
           No resume yet? Build one from your notes
           <ArrowRight className="size-4" aria-hidden="true" />

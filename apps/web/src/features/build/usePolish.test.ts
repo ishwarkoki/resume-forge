@@ -30,6 +30,9 @@ const outcome = (o: Partial<PolishOutcome>): PolishOutcome => ({
 describe("polishToast", () => {
   it("counts drafted and kept lines honestly", () => {
     expect(polishToast(outcome({ drafted: 5 }), false)).toBe("Drafted 5 lines from your notes.");
+    expect(polishToast(outcome({ drafted: 1, kept: 1 }), false)).toMatch(
+      /^Drafted 1 line\. 1 kept in your words/,
+    );
     expect(polishToast(outcome({ drafted: 4, kept: 1 }), false)).toBe(
       "Drafted 4 lines. 1 kept in your words because the AI added things your notes don't say.",
     );
@@ -39,7 +42,7 @@ describe("polishToast", () => {
   });
   it("offers a summary when one was wanted and none survived", () => {
     expect(polishToast(outcome({ drafted: 2, summary: "none" }), true)).toMatch(
-      /Write a summary, or ask AI again\.$/,
+      /Write a summary, or double-click it in the preview to improve it\.$/,
     );
     expect(polishToast(outcome({ drafted: 2, summary: "none" }), false)).not.toMatch(/summary/);
   });

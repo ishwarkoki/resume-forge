@@ -35,6 +35,12 @@ beforeEach(() => {
   window.localStorage.clear();
   completeJson.mockReset();
   useBuild.getState().reset();
+  useBuild
+    .getState()
+    .setSections(
+      ["summary", "skills", "experience", "projects", "education", "certifications"],
+      [],
+    );
   useWizard.getState().reset();
   useWizard.getState().setTrack("build");
   useWizard.getState().setStep("review");
@@ -59,7 +65,7 @@ describe("ReviewStep", () => {
     expect(within(entry("experience.0")).queryByTestId("flag")).not.toBeInTheDocument();
   });
 
-  it("restores a dropped line as a new line and dismisses with Got it", async () => {
+  it("restores a dropped line as a new line and dismisses with Leave it out", async () => {
     const user = userEvent.setup();
     setup();
     await user.click(
@@ -69,7 +75,7 @@ describe("ReviewStep", () => {
       "Reduced latency by 40%",
     );
     expect(useBuild.getState().dismissed).toContain("flag-2");
-    await user.click(within(entry("experience.0")).getByRole("button", { name: "Got it" }));
+    await user.click(within(entry("experience.0")).getByRole("button", { name: "Keep it blank" }));
     expect(useBuild.getState().dismissed).toContain("flag-1");
     expect(useBuild.getState().extraction?.profile.experience[0]?.company).toBe("");
   });
@@ -82,9 +88,9 @@ describe("ReviewStep", () => {
     const before = count();
     await user.click(screen.getByRole("button", { name: "Leave blank" }));
     expect(count()).toBe(before - 1);
-    await user.click(within(entry("experience.0")).getByRole("button", { name: "Got it" }));
-    await user.click(within(entry("projects.0")).getByRole("button", { name: "Got it" }));
-    expect(screen.getByText("Nothing left to check.")).toBeInTheDocument();
+    await user.click(within(entry("experience.0")).getByRole("button", { name: "Keep it blank" }));
+    await user.click(within(entry("projects.0")).getByRole("button", { name: "Leave it out" }));
+    expect(screen.getByText("Nothing left to check. Draft when ready.")).toBeInTheDocument();
   });
 
   it("edits fields and lines, leaves an entry out, and adds a line", async () => {
@@ -134,9 +140,39 @@ describe("ReviewStep", () => {
         <ReviewStep />
       </QueryClientProvider>,
     );
-    expect(screen.getByText(/couldn't find any jobs, projects or schooling/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "We couldn't find much in your notes." }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/things? to check/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Contact" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Write it myself" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Draft my resume" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Back to notes" })).toBeInTheDocument();
+  });
+
+  it("renders entries in the Sections order and collapses hidden sections", async () => {
+    const user = userEvent.setup();
+    useBuild.getState().setSections(["projects", "experience", "education"], ["education"]);
+    setup();
+    const keys = [...document.querySelectorAll("[data-entry]")].map((e) =>
+      e.getAttribute("data-entry"),
+    );
+    expect(keys.indexOf("projects.0")).toBeLessThan(keys.indexOf("experience.0"));
+    expect(keys).not.toContain("education.0");
+    expect(screen.getByText(/Education \(hidden, 1 entry\)/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Show/ }));
+    expect(useBuild.getState().hidden).not.toContain("education");
+  });
+
+  it("lists flagged entries as jump links with matching ids", async () => {
+    const user = userEvent.setup();
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    setup();
+    const link = screen.getByRole("link", { name: /Self-employed|company/i });
+    await user.click(link);
+    expect(scroll).toHaveBeenCalled();
+    expect(document.getElementById("rv-entry-experience.0")).toBe(entry("experience.0"));
   });
 
   it("warns before replacing an existing editor resume", () => {

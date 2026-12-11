@@ -41,25 +41,6 @@ export function BuildKeyStep() {
           error={extract.isError ? friendlyError(extract.error) : null}
           onRetry={run}
         />
-        <Card className="space-y-3">
-          <CardTitle>No AI key?</CardTitle>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Build it yourself instead. We start a blank resume with the email, phone and links from
-            your notes, and keep your notes beside the editor.
-          </p>
-          {hasResume && (
-            <p
-              role="note"
-              className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
-            >
-              {REPLACE_WARNING}
-            </p>
-          )}
-          <Button variant="secondary" onClick={writeItMyself}>
-            <PenLine className="size-4" aria-hidden="true" />
-            Write it myself
-          </Button>
-        </Card>
       </div>
       <StepNav
         onBack={
@@ -85,6 +66,25 @@ export function BuildKeyStep() {
           {extract.isPending ? "Reading your notes..." : "Read my notes"}
         </Button>
       </StepNav>
+      <Card className="mt-6 space-y-3 bg-transparent shadow-none">
+        <CardTitle>No AI key?</CardTitle>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Build it yourself instead. We start a blank resume with the email, phone and links from
+          your notes, and keep your notes beside the editor.
+        </p>
+        {hasResume && (
+          <p
+            role="note"
+            className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            {REPLACE_WARNING}
+          </p>
+        )}
+        <Button variant="secondary" onClick={writeItMyself}>
+          <PenLine className="size-4" aria-hidden="true" />
+          Write it myself
+        </Button>
+      </Card>
     </>
   );
 }

@@ -126,27 +126,32 @@ function SortableSection({
                 <CardTitle>{title}</CardTitle>
               )}
             </div>
-            {!hidden && onAdd && (
-              <>
-                <AddButton onAdd={onAdd} label={addLabel} />
-                <span className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
-              </>
-            )}
-            <MoveButtons label={title} index={index} count={count} onMove={onMove} />
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={hidden ? `Show ${title} on resume` : `Hide ${title} from resume`}
-              aria-pressed={hidden}
-              onClick={onToggle}
-            >
-              {hidden ? (
-                <Eye className="size-4" aria-hidden="true" />
-              ) : (
-                <EyeOff className="size-4" aria-hidden="true" />
+            <div className="ml-auto flex flex-wrap items-center gap-1">
+              {!hidden && onAdd && (
+                <>
+                  <AddButton onAdd={onAdd} label={addLabel} />
+                  <span
+                    className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-800"
+                    aria-hidden="true"
+                  />
+                </>
               )}
-              {hidden ? "Show" : "Hide"}
-            </Button>
+              <MoveButtons label={title} index={index} count={count} onMove={onMove} />
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={hidden ? `Show ${title} on resume` : `Hide ${title} from resume`}
+                aria-pressed={hidden}
+                onClick={onToggle}
+              >
+                {hidden ? (
+                  <Eye className="size-4" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="size-4" aria-hidden="true" />
+                )}
+                {hidden ? "Show" : "Hide"}
+              </Button>
+            </div>
           </div>
           {!hidden && children}
         </Card>

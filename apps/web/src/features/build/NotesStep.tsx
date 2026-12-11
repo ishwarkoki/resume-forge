@@ -1,4 +1,4 @@
-import { ArrowRight, ListPlus, Lock } from "lucide-react";
+import { ArrowRight, ListPlus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardTitle } from "@/components/ui/card.tsx";
 import { Textarea } from "@/components/ui/input.tsx";
@@ -30,7 +30,9 @@ export function NotesStep() {
     <>
       <div className="space-y-6 animate-rise">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Start from your notes.</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl tracking-tight">
+            Start from your notes.
+          </h1>
           <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">
             Paste everything: jobs, internships, projects, school, skills, links. Any order, any
             shape. We only use what you write here, and we ask before filling any gap.
@@ -40,7 +42,9 @@ export function NotesStep() {
           <CardTitle>1. Your notes</CardTitle>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label htmlFor="build-notes">Your notes</Label>
+              <Label htmlFor="build-notes" className="sr-only">
+                Your notes
+              </Label>
               {notes.trim() === "" && (
                 <Button
                   size="sm"
@@ -68,29 +72,30 @@ export function NotesStep() {
             <FieldHint id="build-notes-hint">{hint}</FieldHint>
           </div>
           <details className="text-sm">
-            <summary className="cursor-pointer font-medium text-slate-700 dark:text-slate-300">
+            <summary className="cursor-pointer py-2 font-medium text-slate-700 dark:text-slate-300">
               See an example
             </summary>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               A few lines per job or project is enough: what, where, when, and anything you remember
               about results.
             </p>
-            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md bg-slate-100 p-3 text-xs text-slate-700 dark:bg-slate-950 dark:text-slate-300">
+            <pre className="mt-2 font-sans overflow-x-auto whitespace-pre-wrap rounded-md bg-slate-100 p-3 text-xs text-slate-700 dark:bg-slate-950 dark:text-slate-300">
               {NOTES_EXAMPLE}
             </pre>
           </details>
           <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <Lock className="mt-0.5 size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
             {NOTES_PRIVACY}
           </p>
           <button
             type="button"
-            className="min-h-9 text-sm font-medium text-accent-700 underline dark:text-accent-300"
+            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-accent-600 dark:text-slate-50 dark:decoration-slate-600"
             onClick={() => {
               setTrack("tailor");
             }}
           >
             Have a resume already? Tailor it instead
+            <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </Card>
       </div>

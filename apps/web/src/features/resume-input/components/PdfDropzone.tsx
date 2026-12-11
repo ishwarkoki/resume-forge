@@ -43,7 +43,7 @@ export function PdfDropzone({
             : "border-slate-300 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-900/40",
         )}
       >
-        <UploadCloud className="size-8 text-slate-500 dark:text-accent-400" aria-hidden="true" />
+        <UploadCloud className="size-8 text-slate-500" aria-hidden="true" />
         <p className="text-sm font-medium">Drag and drop your resume PDF here</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">or</p>
         <label

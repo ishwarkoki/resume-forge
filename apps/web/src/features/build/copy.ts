@@ -24,7 +24,13 @@ skills: python, sql, git, figma
 ana.r@example.com, austin tx, github.com/anar`;
 
 export const NOTES_PRIVACY =
-  "Your notes stay in this browser until you send them to the AI provider you choose.";
+  "Your notes never leave your browser except to the AI provider you choose.";
+
+export const PRESET_DESCRIPTIONS = {
+  student: "Education and projects first. No summary.",
+  career_change: "Summary and skills lead, then projects.",
+  experienced: "Summary and experience lead. Projects hidden.",
+} as const;
 
 export const SECTIONS_HINT =
   "Volunteering and leadership go under Experience. Awards go under Certifications.";

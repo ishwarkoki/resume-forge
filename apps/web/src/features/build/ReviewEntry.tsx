@@ -60,9 +60,9 @@ function FlagRow({ flag }: { flag: NoteFlag }) {
   return (
     <li
       data-testid="flag"
-      className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
+      className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
     >
-      <span className="flex min-w-0 flex-1 items-start gap-2">
+      <span className="flex min-w-0 basis-full items-start gap-2 sm:flex-1 sm:basis-0">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 break-words">
           {flag.message}
@@ -88,7 +88,7 @@ function FlagRow({ flag }: { flag: NoteFlag }) {
             dismissFlag(flag.id);
           }}
         >
-          Got it
+          {flag.kind === "unsupported_value" ? "Keep it blank" : "Leave it out"}
         </Button>
       </span>
     </li>
@@ -112,9 +112,10 @@ function FieldInput({
   const toggleBlank = useBuild((s) => s.toggleBlank);
   const id = `rv-${field.path}`;
   const Control = field.multiline ? Textarea : Input;
+  const gap = missing && !blank && value.trim() === "";
   return (
     <div className={field.multiline ? "sm:col-span-2" : undefined}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-h-9 items-center justify-between gap-2">
         <Label htmlFor={id} className="text-xs">
           {field.label}
           <span className="sr-only"> for {heading}</span>
@@ -134,7 +135,11 @@ function FieldInput({
       </div>
       <Control
         id={id}
-        className="mt-1"
+        className={
+          gap
+            ? "mt-1 border-amber-400 bg-amber-50/60 dark:border-amber-500/50 dark:bg-amber-500/5"
+            : "mt-1"
+        }
         value={value}
         placeholder={missing ? `Add ${field.label.toLowerCase()}` : field.label}
         onChange={(e) => {
@@ -188,7 +193,12 @@ export function ReviewEntry({
         ?.bullets ?? []);
 
   return (
-    <Card className="space-y-4" data-testid="review-entry" data-entry={entryKey}>
+    <Card
+      id={`rv-entry-${entryKey}`}
+      className="scroll-mt-24 space-y-4"
+      data-testid="review-entry"
+      data-entry={entryKey}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle className="min-w-0 break-words text-base">{heading}</CardTitle>
         {removable && (
@@ -284,7 +294,12 @@ export function ReviewEntry({
             <div key={q.id}>
               <Label htmlFor={`rv-${q.id}`}>
                 {q.q}
-                {q.optional && <span className="font-normal text-slate-500"> (optional)</span>}
+                {q.optional && (
+                  <span className="font-normal text-slate-600 dark:text-slate-400">
+                    {" "}
+                    (optional)
+                  </span>
+                )}
               </Label>
               <Textarea
                 id={`rv-${q.id}`}

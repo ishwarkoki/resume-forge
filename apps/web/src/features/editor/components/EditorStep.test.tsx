@@ -127,7 +127,7 @@ describe("EditorStep without a job", () => {
 
   it("has no cover letter tab and offers the tailor bridge", () => {
     setupNoJob();
-    expect(screen.getByRole("tab", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Resume" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Cover letter" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Tailor this resume to a job/ })).toBeInTheDocument();
     expect(screen.queryByText(/ATS/)).not.toBeInTheDocument();

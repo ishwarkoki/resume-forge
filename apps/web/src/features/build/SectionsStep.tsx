@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardTitle } from "@/components/ui/card.tsx";
 import { Textarea } from "@/components/ui/input.tsx";
-import { FieldHint, Label } from "@/components/ui/label.tsx";
+import { FieldError, FieldHint, Label } from "@/components/ui/label.tsx";
 import { StatusLine } from "@/components/ui/status-line.tsx";
 import { StepNav } from "@/app/components/StepNav.tsx";
 import { useGate } from "@/app/useGate.ts";
@@ -19,7 +19,7 @@ import { MIN_JOB_CHARS } from "@/stores/gating.ts";
 import { useBuild } from "@/stores/build.ts";
 import { prevStep } from "@/stores/gating.ts";
 import { useWizard } from "@/stores/wizard.ts";
-import { SECTIONS_HINT } from "./copy.ts";
+import { PRESET_DESCRIPTIONS, SECTIONS_HINT } from "./copy.ts";
 
 export function SectionsStep() {
   const preset = useBuild((s) => s.preset);
@@ -108,11 +108,19 @@ export function SectionsStep() {
                     className="sr-only"
                   />
                   <span className="block font-semibold">{SECTION_PRESETS[id].label}</span>
+                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">
+                    {PRESET_DESCRIPTIONS[id]}
+                  </span>
                 </label>
               ))}
             </div>
             {preset === "custom" && (
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Custom</p>
+              <p className="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <span className="rounded-full border border-accent-500 bg-accent-50 px-2 py-0.5 font-semibold text-slate-900 dark:bg-accent-600/10 dark:text-slate-50">
+                  Custom
+                </span>
+                You changed the order or hidden sections.
+              </p>
             )}
           </fieldset>
 
@@ -177,7 +185,7 @@ export function SectionsStep() {
               setJobOpen(e.currentTarget.open);
             }}
           >
-            <summary className="cursor-pointer text-base font-semibold">
+            <summary className="cursor-pointer py-2 text-base font-semibold">
               Aiming at a specific job? (optional)
             </summary>
             <div className="mt-3">
@@ -193,11 +201,16 @@ export function SectionsStep() {
                 aria-describedby="build-job-hint"
                 aria-invalid={jobShort ? true : undefined}
               />
-              <FieldHint id="build-job-hint">
-                {jobShort
-                  ? "Paste the full posting, or clear this box."
-                  : "Add the posting to get the keyword check and a cover letter. Skip it for a general resume."}
-              </FieldHint>
+              {jobShort ? (
+                <FieldError id="build-job-hint">
+                  Paste the full posting, or clear this box.
+                </FieldError>
+              ) : (
+                <FieldHint id="build-job-hint">
+                  Add the posting to get the keyword check and a cover letter. Skip it for a general
+                  resume.
+                </FieldHint>
+              )}
             </div>
           </details>
         </Card>

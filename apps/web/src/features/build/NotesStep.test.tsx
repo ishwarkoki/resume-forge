@@ -44,7 +44,7 @@ describe("NotesStep", () => {
     const user = userEvent.setup();
     setup();
     expect(screen.getByText("See an example")).toBeInTheDocument();
-    expect(screen.getByText(/stay in this browser/)).toBeInTheDocument();
+    expect(screen.getByText(/never leave your browser/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Tailor it instead/ }));
     expect(useWizard.getState().track).toBe("tailor");
   });

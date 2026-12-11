@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  expectLinkContrast,
   expectNoA11yViolations,
+  expectNoContrastViolations,
   INVENTED_METRIC,
   mockLlm,
   NOTES_TEXT,
@@ -9,6 +11,8 @@ import {
   recordToasts,
   reachBuildReview,
   reachEditor,
+  RESUME_TEXT,
+  JOB_TEXT,
   setTheme,
   UNSUPPORTED_COMPANY,
 } from "./helpers.ts";
@@ -178,6 +182,64 @@ test("Review fits a 375 px phone without sideways scrolling", async ({ page }) =
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await expectNoA11yViolations(page);
+});
+
+const KEY_LINKS = /key guide|Get a .* key|Open the .* key page/i;
+
+for (const theme of ["light", "dark"] as const) {
+  test(`contrast is explicit and passes on Notes, both key steps and Review in ${theme} mode`, async ({
+    page,
+  }) => {
+    await mockLlm(page);
+
+    // First-screen (tailor) key step.
+    await page.goto("/");
+    await setTheme(page, theme);
+    await page.getByLabel("Resume text").fill(RESUME_TEXT);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByLabel(/Paste the full job posting/).fill(JOB_TEXT);
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByLabel("API key", { exact: true })).toBeVisible();
+    await expectNoContrastViolations(page);
+    await expectLinkContrast(page, KEY_LINKS);
+
+    // Notes step, with the mirror door link.
+    await page.goto("/build");
+    await setTheme(page, theme);
+    await expect(page.getByRole("heading", { name: "Start from your notes." })).toBeVisible();
+    await expectNoContrastViolations(page);
+    await expectLinkContrast(page, /Have a resume already\? Tailor it instead/);
+
+    // Build key step.
+    await page.getByLabel("Your notes", { exact: true }).fill(NOTES_TEXT);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByLabel("API key", { exact: true })).toBeVisible();
+    await expectNoContrastViolations(page);
+    await expectLinkContrast(page, KEY_LINKS);
+
+    // Review with flags showing.
+    await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
+    await page.getByRole("button", { name: "Read my notes" }).click();
+    await expect(page.getByRole("heading", { name: "Here's what we understood." })).toBeVisible();
+    await expect(page.getByText(/We couldn't find/).first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Keep it blank|Leave it out|Got it/ }).first(),
+    ).toBeVisible();
+    await expectNoContrastViolations(page);
+  });
+}
+
+test("a truth flag's message stays readable (wider than 200 px) on a 375 px phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockLlm(page);
+  await reachBuildReview(page);
+  const flag = page.getByText(/We couldn't find/).first();
+  await flag.scrollIntoViewIfNeeded();
+  const box = await flag.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThan(200);
 });
 
 test("Clear all data removes the notes from storage", async ({ page }) => {
