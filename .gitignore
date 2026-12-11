@@ -20,3 +20,7 @@ applications/
 .claude/scheduled_tasks.lock
 .claude/skills/impeccable/
 .agents/
+
+# Local-only design review output (screenshots and critique); never commit
+docs/design/review/
+docs/design-review.md
