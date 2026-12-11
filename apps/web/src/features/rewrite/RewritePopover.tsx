@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input.tsx";
 import { friendlyError } from "@/lib/errors.ts";
 import { useFocusRequest } from "@/stores/focus.ts";
 import { useSettings } from "@/stores/settings.ts";
+import { useWizard } from "@/stores/wizard.ts";
 import { diffWords } from "@/features/tighten/diff.ts";
 import { Words } from "@/features/tighten/Words.tsx";
 import { useRewrite } from "./useRewrite.ts";
@@ -36,6 +37,7 @@ export function placePopover(
 export function RewritePopover({ pick, onClose }: { pick: PdfPick; onClose: () => void }) {
   const { candidate } = pick;
   const apiKey = useSettings((s) => s.apiKey);
+  const noJob = useWizard((s) => s.job === null);
   const rewrite = useRewrite();
   const [instruction, setInstruction] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -102,7 +104,7 @@ export function RewritePopover({ pick, onClose }: { pick: PdfPick; onClose: () =
     <div
       ref={box}
       role="dialog"
-      aria-label="Rewrite for this job"
+      aria-label={noJob ? "Improve this line" : "Rewrite for this job"}
       data-testid="rewrite-popover"
       style={{ left, top, width: `min(${WIDTH}px, calc(100vw - ${MARGIN * 2}px))` }}
       className="fixed z-50 max-h-[calc(100vh-1rem)] space-y-3 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-xl dark:border-slate-700 dark:bg-slate-900"
@@ -136,7 +138,13 @@ export function RewritePopover({ pick, onClose }: { pick: PdfPick; onClose: () =
               ) : (
                 <Sparkles className="size-4" aria-hidden="true" />
               )}
-              {rewrite.isPending ? "Rewriting..." : "Rewrite for this job"}
+              {rewrite.isPending
+                ? noJob
+                  ? "Improving..."
+                  : "Rewriting..."
+                : noJob
+                  ? "Improve this line"
+                  : "Rewrite for this job"}
             </Button>
             <Button size="sm" variant="ghost" onClick={onClose}>
               Close

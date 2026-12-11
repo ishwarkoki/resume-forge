@@ -1,4 +1,5 @@
-import { ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowRight, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Link } from "react-router";
 import { Card, CardTitle } from "@/components/ui/card.tsx";
 import { FieldHint, Label } from "@/components/ui/label.tsx";
 import { StatusLine } from "@/components/ui/status-line.tsx";
@@ -26,6 +27,13 @@ export function ResumeStep({ deps }: { deps?: ImportDeps }) {
           Start with the resume you already have. We reword and reorder what is true, and flag what
           is missing, so you never claim something you cannot back up.
         </p>
+        <Link
+          to="/build"
+          className="-mb-2 mt-1 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-accent-600 dark:text-slate-50 dark:decoration-slate-600"
+        >
+          No resume yet? Build one from your notes
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
 
       <Card className="space-y-5">

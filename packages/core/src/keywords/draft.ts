@@ -212,7 +212,7 @@ export function keywordDraftPrompt(a: {
 export type KeywordDraftCheck = { ok: true } | { ok: false; reason: string };
 
 /** Words that state an outcome, a rank or a scale: never allowed unless the sources say them. */
-const OVERCLAIM = new Set(
+export const OVERCLAIM = new Set(
   [
     "expert",
     "expertise",
@@ -251,7 +251,7 @@ const OVERCLAIM = new Set(
 );
 
 /** Neutral verbs and glue a polished bullet may add without adding a claim. */
-const GLUE = new Set(
+export const GLUE = new Set(
   [
     "built",
     "build",

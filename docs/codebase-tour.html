@@ -626,6 +626,21 @@
           attested note. The user can also type the bullet themselves and skip the AI entirely. See
           the <a href="#keyword-drafts-and-the-heuristic-guard">guard gotcha</a>.
         </p>
+        <h3 id="what-happens-when-you-build-from-notes">What happens when you build from notes</h3>
+        <pre><code>/build or the "No resume yet?" link ──► wizard.track = "build"
+Notes ► Sections ► AI key ► Review ► Editor     (features/build, one lazy chunk)
+   notes (+ job posting) ──► extractNotesPrompt ──► completeJson ──► finishExtraction
+        verify: blank anything the notes don't support, flag it, plan questions
+   Review: fix, answer, "It's true, keep it", "Leave blank", "Leave out"
+   ──► polishPrompt ──► completeJson ──► finishPolish
+        per-line checks; a rejected line keeps the user's own wording
+   ──► wizard.loadBuiltResume ──► the same editor (no Cover letter tab without a job)
+"Write it myself": manualResume(notes) ──► editor, no model call</code></pre>
+        <p>
+          Everything above the editor lives in <code>packages/core/src/build</code> and the stores
+          in <code>stores/build.ts</code>; the step screens are lazy-loaded. "Tailor this resume to
+          a job" in the editor calls <code>startTailorFrom</code> to continue in the tailor track.
+        </p>
         <h2 id="monorepo-map">Monorepo map</h2>
         <p>
           pnpm workspace (<a href="../pnpm-workspace.yaml"><code>pnpm-workspace.yaml</code></a

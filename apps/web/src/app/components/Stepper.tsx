@@ -1,34 +1,48 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn.ts";
 import { lockedReason, stepIndex } from "@/stores/gating.ts";
-import { STEPS, type Step } from "@/stores/wizard.ts";
+import { TRACK_STEPS, type Step, type Track } from "@/stores/wizard.ts";
 
-const STEP_LABELS: Readonly<Record<Step, string>> = {
-  resume: "Resume",
-  job: "Job",
-  key: "AI key",
-  interview: "Interview",
-  editor: "Editor",
+const STEP_LABELS: Readonly<Record<Track, Readonly<Partial<Record<Step, string>>>>> = {
+  tailor: {
+    resume: "Resume",
+    job: "Job",
+    key: "AI key",
+    interview: "Interview",
+    editor: "Editor",
+  },
+  build: {
+    notes: "Notes",
+    sections: "Sections",
+    key: "AI key",
+    review: "Review",
+    editor: "Editor",
+  },
 };
 
 export function Stepper({
   current,
   allowed,
   onSelect,
+  track = "tailor",
 }: {
   current: Step;
   allowed: (s: Step) => boolean;
   onSelect: (s: Step) => void;
+  track?: Track;
 }) {
-  const idx = stepIndex(current);
+  const steps = TRACK_STEPS[track];
+  const labels = STEP_LABELS[track];
+  const idx = stepIndex(current, track);
   return (
     <nav aria-label="Progress" className="w-full">
       <ol className="flex items-center justify-center">
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
+          const label = labels[s] ?? s;
           const ok = allowed(s);
           const done = i < idx;
           const active = s === current;
-          const last = i === STEPS.length - 1;
+          const last = i === steps.length - 1;
           return (
             <li key={s} className="flex items-center">
               <button
@@ -38,8 +52,8 @@ export function Stepper({
                   onSelect(s);
                 }}
                 aria-current={active ? "step" : undefined}
-                aria-label={`Step ${i + 1}: ${STEP_LABELS[s]}${done ? " (done)" : ""}`}
-                title={ok ? STEP_LABELS[s] : lockedReason(s)}
+                aria-label={`Step ${i + 1}: ${label}${done ? " (done)" : ""}`}
+                title={ok ? label : lockedReason(s, track)}
                 className={cn(
                   "group flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 text-sm font-medium transition-colors enabled:hover:text-slate-900 dark:enabled:hover:text-slate-50",
                   active
@@ -60,7 +74,7 @@ export function Stepper({
                 >
                   {done ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
                 </span>
-                <span className={cn(!active && "hidden xl:inline")}>{STEP_LABELS[s]}</span>
+                <span className={cn(!active && "hidden xl:inline")}>{label}</span>
               </button>
               {!last && (
                 <span

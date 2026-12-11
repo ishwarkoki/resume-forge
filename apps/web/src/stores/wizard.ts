@@ -15,6 +15,7 @@ import {
   type Job,
   type Layout,
   type Resume,
+  type SectionId,
   type SuggestedProject,
 } from "@resume-forge/core";
 import { z } from "zod";
@@ -22,14 +23,27 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { safeLocalStorage, STORAGE_KEYS } from "@/lib/storage.ts";
 
-export const STEPS = ["resume", "job", "key", "interview", "editor"] as const;
-export type Step = (typeof STEPS)[number];
-const StepSchema = z.enum(STEPS);
+const STEPS = ["resume", "job", "key", "interview", "editor"] as const;
+const BUILD_STEPS = ["notes", "sections", "key", "review", "editor"] as const;
+type TailorStep = (typeof STEPS)[number];
+type BuildStep = (typeof BUILD_STEPS)[number];
+export type Step = TailorStep | BuildStep;
+const StepSchema = z.enum([...STEPS, "notes", "sections", "review"]);
+
+const TrackSchema = z.enum(["tailor", "build"]);
+export type Track = z.infer<typeof TrackSchema>;
+export const TRACK_STEPS: Readonly<Record<Track, readonly Step[]>> = {
+  tailor: STEPS,
+  build: BUILD_STEPS,
+};
 
 export type DocTab = "resume" | "cover";
 
 const PersistedWizardSchema = z.object({
   step: StepSchema.catch("resume"),
+  track: TrackSchema.catch("tailor"),
+  /** Which flow produced the resume in the editor (null for state saved before tracks existed). */
+  origin: TrackSchema.nullable().catch(null),
   resumeText: z.string().catch(""),
   fileName: z.string().catch(""),
   usedOcr: z.boolean().catch(false),
@@ -53,6 +67,18 @@ export interface WizardState extends Persisted {
   /** Bumped when the resume is changed from outside the form (forces the form to reload). */
   resumeRev: number;
   setStep: (s: Step) => void;
+  /** Switches track and jumps to its first step; no-op when already on it. */
+  setTrack: (t: Track) => void;
+  /** Editor handoff for the build track. */
+  loadBuiltResume: (a: {
+    resume: Resume;
+    coverLetter: CoverLetter | null;
+    job: Job | null;
+    order: SectionId[];
+    hidden: SectionId[];
+  }) => void;
+  /** Tailor bridge: starts the tailor track from the built resume's text. */
+  startTailorFrom: (text: string, jobText?: string) => void;
   setResumeSource: (text: string, fileName: string, usedOcr: boolean) => void;
   setResumeText: (text: string) => void;
   clearResumeFile: () => void;
@@ -73,6 +99,8 @@ export interface WizardState extends Persisted {
 
 const initial: Persisted & { resumeRev: number } = {
   step: "resume",
+  track: "tailor",
+  origin: null,
   resumeText: "",
   fileName: "",
   usedOcr: false,
@@ -103,6 +131,38 @@ export const useWizard = create<WizardState>()(
       ...initial,
       setStep: (step) => {
         set({ step });
+      },
+      setTrack: (track) => {
+        set((s) => {
+          if (s.track === track) return s;
+          const first = TRACK_STEPS[track][0];
+          return first ? { track, step: first } : s;
+        });
+      },
+      loadBuiltResume: ({ resume, coverLetter, job, order, hidden }) => {
+        set((s) => ({
+          resume,
+          coverLetter: coverLetter ?? CoverLetterSchema.parse({}),
+          job,
+          origin: "build",
+          suggestedProjects: [],
+          addedProjects: [],
+          layout: { ...s.layout, order, hidden },
+          resumeRev: s.resumeRev + 1,
+        }));
+      },
+      startTailorFrom: (text, jobText) => {
+        set((s) => ({
+          resumeText: text,
+          fileName: "",
+          usedOcr: false,
+          analysis: null,
+          answers: {},
+          skippedKeywords: [],
+          jobText: jobText ?? s.jobText,
+          track: "tailor",
+          step: "job",
+        }));
       },
       setResumeSource: (resumeText, fileName, usedOcr) => {
         set({ resumeText, fileName, usedOcr });
@@ -139,6 +199,7 @@ export const useWizard = create<WizardState>()(
           suggestedProjects: g.suggested_projects,
           addedProjects: [],
           job,
+          origin: "tailor",
           // Sections hidden for a previous job must not silently vanish from a new resume.
           layout: { ...s.layout, hidden: [] },
           resumeRev: s.resumeRev + 1,
@@ -175,6 +236,8 @@ export const useWizard = create<WizardState>()(
       storage: createJSONStorage(() => safeLocalStorage),
       partialize: (s): Persisted => ({
         step: s.step,
+        track: s.track,
+        origin: s.origin,
         resumeText: s.resumeText,
         fileName: s.fileName,
         usedOcr: s.usedOcr,

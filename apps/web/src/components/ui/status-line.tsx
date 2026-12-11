@@ -16,7 +16,7 @@ export function StatusLine({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex min-h-5 items-center gap-2 text-sm text-slate-600 dark:text-slate-400",
+        "flex min-h-5 items-center gap-2 text-sm text-slate-600 empty:sr-only dark:text-slate-400",
         className,
       )}
     >

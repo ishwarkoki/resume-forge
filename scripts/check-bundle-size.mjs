@@ -7,6 +7,7 @@ const dir = new URL("../apps/web/dist/assets/", import.meta.url);
 const budgets = [
   { name: "entry chunk (index-*.js)", match: /^index-.*\.js$/, kb: 260 },
   { name: "react-pdf chunk (lazy)", match: /^react-pdf.*\.js$/, kb: 500 },
+  { name: "build chunk (lazy)", match: /^BuildSteps-.*\.js$/, kb: 30 },
   { name: "all JS", match: /\.js$/, kb: 1000, sum: true },
   { name: "CSS", match: /\.css$/, kb: 30, sum: true },
 ];

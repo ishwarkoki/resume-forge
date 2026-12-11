@@ -99,6 +99,24 @@ describe("rewriteFieldPrompt / schema", () => {
     expect(p.user).toContain("Docker");
     expect(p.user).toContain("make it punchier");
   });
+  it("uses the job-free improve prompt when the job is empty", () => {
+    const p = rewriteFieldPrompt({
+      kind: "bullet",
+      text: original,
+      resume,
+      job: JobSchema.parse({}),
+    });
+    expect(p.system).toContain("reword ONE line");
+    expect(p.system).not.toMatch(/job|target/i);
+    expect(p.user).toContain(original);
+    expect(p.user).not.toContain("JOB:");
+    expect(p.user).not.toContain("MUST HAVE");
+  });
+  it("keeps the tailoring prompt when there is a job", () => {
+    const p = rewriteFieldPrompt({ kind: "bullet", text: original, resume, job });
+    expect(p.system).toContain("fits a target job");
+    expect(p.user).toContain("MUST HAVE");
+  });
   it("parses the response shape", () => {
     expect(FieldRewriteSchema.parse({ text: "x" })).toEqual({ text: "x" });
     expect(FieldRewriteSchema.safeParse({}).success).toBe(false);

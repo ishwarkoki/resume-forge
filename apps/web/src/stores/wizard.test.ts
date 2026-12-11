@@ -105,3 +105,112 @@ describe("wizard store", () => {
     expect(useWizard.getState().resume).toBeNull();
   });
 });
+
+describe("wizard tracks", () => {
+  it("starts on the tailor track with no origin", () => {
+    const s = useWizard.getState();
+    expect(s.track).toBe("tailor");
+    expect(s.origin).toBeNull();
+  });
+
+  it("setTrack jumps to the first step of the track and is a no-op when already there", () => {
+    useWizard.setState({ step: "key" });
+    useWizard.getState().setTrack("tailor");
+    expect(useWizard.getState().step).toBe("key");
+    useWizard.getState().setTrack("build");
+    expect(useWizard.getState().track).toBe("build");
+    expect(useWizard.getState().step).toBe("notes");
+    useWizard.setState({ step: "review" });
+    useWizard.getState().setTrack("build");
+    expect(useWizard.getState().step).toBe("review");
+    useWizard.getState().setTrack("tailor");
+    expect(useWizard.getState().step).toBe("resume");
+  });
+
+  it("loadBuiltResume sets origin, layout and an empty cover letter, and bumps the rev", () => {
+    useWizard.setState({ suggestedProjects: sampleGeneration.suggested_projects });
+    const rev = useWizard.getState().resumeRev;
+    useWizard.getState().loadBuiltResume({
+      resume: sampleGeneration.resume,
+      coverLetter: null,
+      job: null,
+      order: ["education", "skills"],
+      hidden: ["summary"],
+    });
+    const s = useWizard.getState();
+    expect(s.origin).toBe("build");
+    expect(s.resume).toEqual(sampleGeneration.resume);
+    expect(s.coverLetter).not.toBeNull();
+    expect(s.job).toBeNull();
+    expect(s.layout.order).toEqual(["education", "skills"]);
+    expect(s.layout.hidden).toEqual(["summary"]);
+    expect(s.suggestedProjects).toEqual([]);
+    expect(s.addedProjects).toEqual([]);
+    expect(s.resumeRev).toBe(rev + 1);
+  });
+
+  it("setGeneration marks the tailor origin", () => {
+    useWizard.getState().setGeneration(sampleGeneration, sampleJob);
+    expect(useWizard.getState().origin).toBe("tailor");
+  });
+
+  it("startTailorFrom clears the stale analysis and lands on the job step", () => {
+    const s = useWizard.getState();
+    s.setJobText("old job text");
+    s.setAnswer("q1", "x");
+    s.setKeywordSkipped("Rust", true);
+    s.setAnalysis({ profile: sampleGeneration.resume, job: sampleJob, gaps: [], questions: [] });
+    s.setResumeSource("old", "cv.pdf", true);
+    useWizard.setState({ track: "build", step: "editor" });
+    useWizard.getState().startTailorFrom("Ada Lovelace\n- built things");
+    const now = useWizard.getState();
+    expect(now.resumeText).toBe("Ada Lovelace\n- built things");
+    expect(now.fileName).toBe("");
+    expect(now.usedOcr).toBe(false);
+    expect(now.analysis).toBeNull();
+    expect(now.answers).toEqual({});
+    expect(now.skippedKeywords).toEqual([]);
+    expect(now.jobText).toBe("old job text");
+    expect(now.track).toBe("tailor");
+    expect(now.step).toBe("job");
+    useWizard.getState().startTailorFrom("again", "new job posting");
+    expect(useWizard.getState().jobText).toBe("new job posting");
+  });
+
+  it("reset restores the tailor track and a null origin", () => {
+    useWizard.setState({ track: "build", origin: "build", step: "review" });
+    useWizard.getState().reset();
+    const s = useWizard.getState();
+    expect([s.track, s.origin, s.step]).toEqual(["tailor", null, "resume"]);
+  });
+
+  it("loads state saved before tracks existed as tailor with a null origin", async () => {
+    window.localStorage.setItem(
+      STORAGE_KEYS.wizard,
+      JSON.stringify({ state: { step: "job", resumeText: "legacy" }, version: 0 }),
+    );
+    await useWizard.persist.rehydrate();
+    const s = useWizard.getState();
+    expect(s.track).toBe("tailor");
+    expect(s.origin).toBeNull();
+    expect(s.step).toBe("job");
+    expect(s.resumeText).toBe("legacy");
+  });
+
+  it("accepts a persisted build step and falls back on garbage", async () => {
+    window.localStorage.setItem(
+      STORAGE_KEYS.wizard,
+      JSON.stringify({ state: { step: "review", track: "build", origin: "build" }, version: 0 }),
+    );
+    await useWizard.persist.rehydrate();
+    expect(useWizard.getState().step).toBe("review");
+    expect(useWizard.getState().track).toBe("build");
+    window.localStorage.setItem(
+      STORAGE_KEYS.wizard,
+      JSON.stringify({ state: { step: "nope", track: 3, origin: "x" }, version: 0 }),
+    );
+    await useWizard.persist.rehydrate();
+    const s = useWizard.getState();
+    expect([s.step, s.track, s.origin]).toEqual(["resume", "tailor", null]);
+  });
+});

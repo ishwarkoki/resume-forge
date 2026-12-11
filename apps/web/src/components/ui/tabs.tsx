@@ -20,7 +20,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-md px-4 py-1.5 text-sm font-medium text-slate-600 transition-colors focus-visible:outline-2 focus-visible:outline-accent-500 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:font-semibold data-[state=active]:shadow-sm dark:text-slate-400 dark:data-[state=active]:bg-accent-600 dark:data-[state=active]:text-slate-950",
+        "rounded-md px-4 py-1.5 text-sm font-medium text-slate-600 transition-colors focus-visible:outline-2 focus-visible:outline-accent-500 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:font-semibold data-[state=active]:shadow-sm dark:text-slate-400 dark:data-[state=active]:bg-slate-800 dark:data-[state=active]:text-slate-50",
         className,
       )}
       {...props}

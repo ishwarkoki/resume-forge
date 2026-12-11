@@ -72,15 +72,20 @@ export function ProviderStep() {
       <h1 className="text-2xl font-semibold tracking-tight">Bring your own AI key</h1>
       <Card className="space-y-5">
         <CardTitle>3. AI provider</CardTitle>
-        <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-400">
           <Lock className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
-          Your key stays in this browser tab and is sent only to the provider you pick. New to API
-          keys?{" "}
-          <Link to="/guide" className="font-medium text-accent-600 underline dark:text-accent-400">
-            Read the key guide
-          </Link>
-          .
-        </p>
+          <p>
+            Your key stays in this browser tab and is sent only to the provider you pick. New to API
+            keys?{" "}
+            <Link
+              to="/guide"
+              className="font-medium text-accent-700 underline dark:text-accent-400"
+            >
+              Read the key guide
+            </Link>
+            .
+          </p>
+        </div>
 
         <div>
           <Label htmlFor="provider">Provider</Label>
@@ -120,7 +125,7 @@ export function ProviderStep() {
               href={info.keyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-accent-600 underline dark:text-accent-400"
+              className="inline-flex items-center gap-1 font-medium text-accent-700 underline dark:text-accent-400"
             >
               Get a {info.label} key <ExternalLink className="size-3" aria-hidden="true" />
             </a>

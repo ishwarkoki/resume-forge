@@ -11,6 +11,8 @@ import { TightenPanel } from "@/features/tighten/TightenPanel.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import { sectionFieldId, useFocusRequest } from "@/stores/focus.ts";
 import { useWizard, type DocTab } from "@/stores/wizard.ts";
+import { NotesPanel } from "./NotesPanel.tsx";
+import { TailorBridge } from "./TailorBridge.tsx";
 import { AtsPanel } from "./AtsPanel.tsx";
 import { CoverLetterForm } from "./CoverLetterForm.tsx";
 import { ResumeForm } from "./ResumeForm.tsx";
@@ -20,16 +22,18 @@ export function EditorStep() {
   const resume = useWizard((s) => s.resume);
   const letter = useWizard((s) => s.coverLetter);
   const job = useWizard((s) => s.job);
+  const origin = useWizard((s) => s.origin);
   const rev = useWizard((s) => s.resumeRev);
   const suggested = useWizard((s) => s.suggestedProjects);
   const added = useWizard((s) => s.addedProjects);
   const addProject = useWizard((s) => s.addSuggestedProject);
   const layout = useWizard((s) => s.layout);
   const setLayout = useWizard((s) => s.setLayout);
-  const [tab, setTab] = useState<DocTab>("resume");
+  const [tabState, setTab] = useState<DocTab>("resume");
   const [pick, setPick] = useState<{ pick: PdfPick; seq: number } | null>(null);
   const request = useFocusRequest((s) => s.request);
   const [seenRequest, setSeenRequest] = useState(0);
+  const formPane = useRef<HTMLDivElement>(null);
 
   // A jump request may come from another tab; show the tab its field lives on.
   if (request && request.nonce !== seenRequest) {
@@ -82,25 +86,41 @@ export function EditorStep() {
   }, []);
 
   if (!resume || !letter) return null;
+  // Without a job there is no cover letter, whatever tab was remembered.
+  const tab = job ? tabState : "resume";
   return (
     <Tabs
       value={tab}
       onValueChange={(v) => {
         setTab(v === "cover" ? "cover" : "resume");
         setPick(null);
+        if (formPane.current) formPane.current.scrollTop = 0;
       }}
       className="animate-rise space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsList aria-label="Document">
-          <TabsTrigger value="resume">Resume</TabsTrigger>
-          <TabsTrigger value="cover">Cover letter</TabsTrigger>
-        </TabsList>
-        <ExportBar kind={tab} resume={resume} letter={letter} layout={layout} />
+        {job && (
+          <TabsList aria-label="Document">
+            <TabsTrigger value="resume">Resume</TabsTrigger>
+            <TabsTrigger value="cover">Cover letter</TabsTrigger>
+          </TabsList>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <a
+            href="#resume-preview"
+            className="text-sm font-medium text-slate-600 underline-offset-4 hover:underline lg:hidden dark:text-slate-400"
+          >
+            Preview
+          </a>
+          <ExportBar kind={tab} resume={resume} letter={letter} layout={layout} />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <div className="min-w-0 space-y-4 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-2">
+        <div
+          ref={formPane}
+          className="min-w-0 space-y-4 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-2"
+        >
           <div>
             <p className="mb-2 text-sm font-medium text-slate-600 dark:text-slate-400">Style</p>
             <TemplatePicker
@@ -128,17 +148,20 @@ export function EditorStep() {
             )}
           </div>
           <TabsContent value="resume" className="space-y-4">
-            {job && <AtsPanel resume={resume} job={job} />}
+            {job ? <AtsPanel resume={resume} job={job} /> : <TailorBridge resume={resume} />}
             <SuggestedProjects projects={suggested} added={added} onAdd={addProject} />
+            {origin === "build" && <NotesPanel />}
             <TightenPanel />
             <ResumeForm key={rev} />
           </TabsContent>
-          <TabsContent value="cover">
-            <CoverLetterForm />
-          </TabsContent>
+          {job && (
+            <TabsContent value="cover">
+              <CoverLetterForm />
+            </TabsContent>
+          )}
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-24">
+        <div id="resume-preview" className="min-w-0 scroll-mt-24 lg:sticky lg:top-24">
           <p className="mb-2 text-sm font-medium text-slate-600 dark:text-slate-400">
             Preview <span className="font-normal">(the PDF you will download)</span>
           </p>

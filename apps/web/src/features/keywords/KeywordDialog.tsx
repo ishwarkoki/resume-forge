@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label.tsx";
 import { friendlyError } from "@/lib/errors.ts";
 import { diffWords } from "@/features/tighten/diff.ts";
 import { Words } from "@/features/tighten/Words.tsx";
+import { useEditorSource } from "@/stores/editorSource.ts";
 import { useSettings } from "@/stores/settings.ts";
 import { useWizard } from "@/stores/wizard.ts";
 import { useKeywordDraft, type KeywordDraftOutcome } from "./useKeywordDraft.ts";
@@ -40,6 +41,12 @@ const SOURCE_LABEL: Record<EvidenceItem["source"], string> = {
   resume: "In your resume",
   profile: "In the resume you uploaded",
   original: "In the resume text you pasted",
+};
+
+const NOTES_LABEL: Record<EvidenceItem["source"], string> = {
+  resume: "In your resume",
+  profile: "In what we read from your notes",
+  original: "In your notes",
 };
 
 /** Writes a new resume into the store and offers a one-click undo. */
@@ -112,10 +119,10 @@ function KeywordPanel({
   const { keyword, tier } = target;
   const uid = useId();
   const resume = useWizard((s) => s.resume);
-  const analysis = useWizard((s) => s.analysis);
-  const resumeText = useWizard((s) => s.resumeText);
-  const jobText = useWizard((s) => s.jobText);
-  const answers = useWizard((s) => s.answers);
+  // Where the user's own words live: the notes for a built resume, the uploaded resume otherwise.
+  const source = useEditorSource();
+  const labels = useWizard((s) => s.origin) === "build" ? NOTES_LABEL : SOURCE_LABEL;
+  const { jobText, answers, questions } = source;
   const suggested = useWizard((s) => s.suggestedProjects);
   const apiKey = useSettings((s) => s.apiKey);
   const ready = keyReady(apiKey);
@@ -124,19 +131,20 @@ function KeywordPanel({
   const evidence = useMemo(
     () =>
       resume
-        ? findEvidence(keyword, resume, { profile: analysis?.profile, originalText: resumeText })
+        ? findEvidence(keyword, resume, {
+            profile: source.profile ?? undefined,
+            originalText: source.originalText,
+          })
         : [],
-    [keyword, resume, analysis, resumeText],
+    [keyword, resume, source.profile, source.originalText],
   );
   const jd = useMemo(() => jobContext(jobText, keyword), [jobText, keyword]);
   const places = useMemo(() => (resume ? listPlacements(resume) : []), [resume]);
 
-  const [note, setNote] = useState(() =>
-    interviewNoteFor(analysis?.questions ?? [], answers, keyword),
-  );
+  const [note, setNote] = useState(() => interviewNoteFor(questions, answers, keyword));
   const [attested, setAttested] = useState(false);
   const [placeId, setPlaceId] = useState<string>(() => {
-    const initial = interviewNoteFor(analysis?.questions ?? [], answers, keyword);
+    const initial = interviewNoteFor(questions, answers, keyword);
     const guess = resume ? guessPlacement(resume, `${initial} ${keyword}`) : null;
     return guess?.id ?? SKILLS_ONLY;
   });
@@ -290,7 +298,7 @@ function KeywordPanel({
                       className="rounded-md border border-slate-200 p-2 text-xs dark:border-slate-700"
                     >
                       <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        {SOURCE_LABEL[e.source]}
+                        {labels[e.source]}
                       </span>
                       {e.text}
                     </li>

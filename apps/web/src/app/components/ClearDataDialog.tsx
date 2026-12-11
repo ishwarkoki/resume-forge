@@ -12,13 +12,16 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog.tsx";
 import { STORAGE_KEYS, safeRemove } from "@/lib/storage.ts";
+import { useBuild } from "@/stores/build.ts";
 import { useSettings } from "@/stores/settings.ts";
 import { useWizard } from "@/stores/wizard.ts";
 
 function clearAllData(): void {
   useWizard.getState().reset();
+  useBuild.getState().reset();
   useSettings.getState().resetAll();
   safeRemove("local", STORAGE_KEYS.wizard);
+  safeRemove("local", STORAGE_KEYS.build);
   safeRemove("local", STORAGE_KEYS.apiKey);
   safeRemove("session", STORAGE_KEYS.apiKey);
 }

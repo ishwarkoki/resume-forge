@@ -13,6 +13,20 @@ Rules:
 - Keep roughly the same length; do not pad.
 - If the user gives an instruction, follow it, but the rules above always win.`;
 
+export const IMPROVE_FIELD_SYSTEM = `You reword ONE line of a resume so it reads clearer and stronger. Return ONLY JSON: {"text":"..."}
+Rules:
+- Same facts, clearer wording.
+- Never add employers, dates, degrees, metrics, numbers, tools, technologies or claims. Keep every number, percentage, tool, employer and proper noun exactly as written.
+- Resume style: strong past-tense verb first, no first person ("I", "my"), no markdown, no quotes, no bullet marker.
+- A "bullet" is exactly one line of text. A "summary" is 2 to 3 sentences in one paragraph.
+- Keep roughly the same length; do not pad.
+- If the user gives an instruction, follow it, but the rules above always win.`;
+
+/** True when the job carries nothing to tailor to (a resume built without a job description). */
+function hasNoJob(job: Job): boolean {
+  return !job.title && !job.company && job.must_have.length === 0 && job.nice_to_have.length === 0;
+}
+
 export function rewriteFieldPrompt(a: {
   kind: "summary" | "bullet";
   text: string;
@@ -26,12 +40,17 @@ export function rewriteFieldPrompt(a: {
     .filter((s) => s !== ":");
   const experience = resume.experience.map((e) => `${e.role} at ${e.company} (${e.dates})`);
   const projects = resume.projects.map((p) => `${p.name} (${p.tech})`);
+  const noJob = hasNoJob(job);
   const parts = [
     `FIELD KIND: ${a.kind}`,
     `FIELD TEXT:\n${a.text}`,
-    `JOB: ${job.title}${job.company ? ` at ${job.company}` : ""}`,
-    `MUST HAVE: ${job.must_have.join(", ") || "(none)"}`,
-    `NICE TO HAVE: ${job.nice_to_have.join(", ") || "(none)"}`,
+    ...(noJob
+      ? []
+      : [
+          `JOB: ${job.title}${job.company ? ` at ${job.company}` : ""}`,
+          `MUST HAVE: ${job.must_have.join(", ") || "(none)"}`,
+          `NICE TO HAVE: ${job.nice_to_have.join(", ") || "(none)"}`,
+        ]),
     `RESUME CONTEXT (the only facts you may rely on):`,
     `Summary: ${resume.summary}`,
     `Skills: ${skills.join("; ")}`,
@@ -41,7 +60,7 @@ export function rewriteFieldPrompt(a: {
   ];
   const instruction = a.instruction?.trim();
   if (instruction) parts.push(`USER INSTRUCTION: ${instruction}`);
-  return { system: REWRITE_FIELD_SYSTEM, user: parts.join("\n") };
+  return { system: noJob ? IMPROVE_FIELD_SYSTEM : REWRITE_FIELD_SYSTEM, user: parts.join("\n") };
 }
 
 function resumeText(resume: Resume): string {

@@ -83,7 +83,7 @@ function ProviderCard({ entry }: { entry: GuideEntry }) {
         href={p.keyUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-sm font-medium text-accent-600 underline dark:text-accent-400"
+        className="inline-flex items-center gap-1 text-sm font-medium text-accent-700 underline dark:text-accent-400"
       >
         Open the {p.label} key page <ExternalLink className="size-3" aria-hidden="true" />
       </a>
@@ -96,7 +96,7 @@ export function GuidePage() {
     <div className="mx-auto max-w-3xl space-y-8 animate-rise">
       <Link
         to="/"
-        className="inline-flex items-center gap-1 text-sm font-medium text-accent-600 dark:text-accent-400"
+        className="inline-flex items-center gap-1 text-sm font-medium text-accent-700 dark:text-accent-400"
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Back to Resume Forge
       </Link>
