@@ -13,7 +13,7 @@
 
 Paste or upload your resume, paste the job, answer a few honest questions, then edit the result against a live preview and export a PDF, LaTeX source or JSON. No account, no server, no watermark.
 
-**Try it now: [resume-forge.ishwarkokkili.workers.dev](https://resume-forge.ishwarkokkili.workers.dev)**
+**Try it now: [resumeforge.ishwarkokkili.com](https://resumeforge.ishwarkokkili.com)**
 
 ## Contents
 
@@ -44,7 +44,7 @@ Paste or upload your resume, paste the job, answer a few honest questions, then 
 
 ## Quick start
 
-**Use it.** Open **[resume-forge.ishwarkokkili.workers.dev](https://resume-forge.ishwarkokkili.workers.dev)**. Resume Forge is a static web app, so there is nothing to sign up for. You need a modern browser and an API key from one of Groq (recommended, free, the default), Google Gemini, OpenRouter (all have free tiers), Anthropic Claude or OpenAI. The app has a built-in key guide for each.
+**Use it.** Open **[resumeforge.ishwarkokkili.com](https://resumeforge.ishwarkokkili.com)**. Resume Forge is a static web app, so there is nothing to sign up for. You need a modern browser and an API key from one of Groq (recommended, free, the default), Google Gemini, OpenRouter (all have free tiers), Anthropic Claude or OpenAI. The app has a built-in key guide for each.
 
 **Run it locally** (Node 22 or newer):
 

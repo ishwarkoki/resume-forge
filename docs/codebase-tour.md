@@ -13,7 +13,7 @@ How Resume Forge works end to end, where things live, and how to find your way a
 
 ## The idea in one minute
 
-A user pastes (or uploads) a resume and a job description and supplies their own AI key. The app asks the model to analyse the gap, interviews the user about what they really did, then generates a tailored resume and cover letter. The user edits both in a form next to a live PDF preview and downloads a PDF (or `.tex`, or `.json`). The app is live at [https://resume-forge.ishwarkokkili.workers.dev](https://resume-forge.ishwarkokkili.workers.dev). There is **no backend**: the browser calls the AI provider directly, and all drafts stay in `localStorage`. Because the product is about honest job applications, the code also contains guards that stop a model from inventing facts.
+A user pastes (or uploads) a resume and a job description and supplies their own AI key. The app asks the model to analyse the gap, interviews the user about what they really did, then generates a tailored resume and cover letter. The user edits both in a form next to a live PDF preview and downloads a PDF (or `.tex`, or `.json`). The app is live at [https://resumeforge.ishwarkokkili.com](https://resumeforge.ishwarkokkili.com). There is **no backend**: the browser calls the AI provider directly, and all drafts stay in `localStorage`. Because the product is about honest job applications, the code also contains guards that stop a model from inventing facts.
 
 ## Data flow
 

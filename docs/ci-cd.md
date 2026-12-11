@@ -55,7 +55,7 @@ Nothing here is applied by the repo itself.
 - [ ] Import `.github/rulesets/main.json` (Settings > Rules > Rulesets > New ruleset > Import a ruleset). It requires a PR with 1 approval, stale review dismissal, conversation resolution, the `ci-gate` check, up-to-date branches, linear history, and blocks force pushes and deletions, with no bypass actors.
 - [ ] Create a `production` environment (Settings > Environments) with required reviewers.
 - [ ] Add secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (to the `production` environment).
-- [ ] Add the repository variable `PROD_URL` (for example `https://resume-forge.<subdomain>.workers.dev`, no trailing slash). The post-deploy smoke test uses it.
+- [ ] Add the repository variable `PROD_URL` (for example `https://resumeforge.ishwarkokkili.com`, no trailing slash). The post-deploy smoke test uses it.
 - [ ] Enable Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" so release-please can open its release PR.
 - [ ] If using a merge queue, enable it so `merge_group` runs trigger CI.
 - [ ] Run a check once so `ci-gate` appears in the status-check picker before enforcing the ruleset.
