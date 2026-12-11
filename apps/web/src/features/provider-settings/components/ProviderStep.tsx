@@ -38,6 +38,7 @@ export function ProviderStep() {
     control,
     register,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
@@ -91,7 +92,10 @@ export function ProviderStep() {
                 value={field.value}
                 onValueChange={(v) => {
                   const parsed = ProviderIdSchema.safeParse(v);
-                  if (parsed.success) field.onChange(parsed.data);
+                  if (!parsed.success) return;
+                  // A model id from another provider would 404 here: start from the default.
+                  setValue("model", "");
+                  field.onChange(parsed.data);
                 }}
               >
                 <SelectTrigger id="provider" className="mt-1">
@@ -111,6 +115,7 @@ export function ProviderStep() {
             <Badge tone={info.free ? "success" : "neutral"}>
               {info.free ? "Free tier" : "Paid"}
             </Badge>
+            {info.strictFreeTier ? <Badge tone="neutral">Strict limits</Badge> : null}
             <a
               href={info.keyUrl}
               target="_blank"
@@ -119,6 +124,9 @@ export function ProviderStep() {
             >
               Get a {info.label} key <ExternalLink className="size-3" aria-hidden="true" />
             </a>
+          </p>
+          <p id="provider-limits" className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            {info.limits}
           </p>
         </div>
 
@@ -164,8 +172,13 @@ export function ProviderStep() {
             id="model"
             className="mt-1"
             placeholder={info.defaultModel}
+            aria-describedby="model-hint"
             {...register("model")}
           />
+          <FieldHint id="model-hint">
+            Leave empty to use {info.defaultModel}. Only type a model id from {info.label} if you
+            want a different one.
+          </FieldHint>
         </div>
 
         <label className="flex items-start gap-3 text-sm">

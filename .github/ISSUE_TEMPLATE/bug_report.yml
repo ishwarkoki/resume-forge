@@ -51,7 +51,7 @@ body:
     id: provider
     attributes:
       label: AI provider and model (if relevant)
-      placeholder: Gemini, gemini-2.5-flash
+      placeholder: Groq, openai/gpt-oss-120b
   - type: textarea
     id: extra
     attributes:

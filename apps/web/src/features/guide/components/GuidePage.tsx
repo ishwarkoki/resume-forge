@@ -8,35 +8,38 @@ interface GuideEntry {
   id: ProviderId;
   steps: string[];
   note: string;
+  recommended?: boolean;
 }
 
 const FREE: GuideEntry[] = [
+  {
+    id: "groq",
+    recommended: true,
+    steps: [
+      "Go to console.groq.com and sign up for a free account (no card needed).",
+      "Open API Keys and choose Create API Key. Give it any name.",
+      "Copy the key straight away. It is shown only once.",
+      "In Resume Forge pick Groq, paste the key and leave Model empty. It then uses openai/gpt-oss-120b.",
+    ],
+    note: "Fast and the most reliable free option here. The free plan has per-minute and per-day limits (for gpt-oss-120b roughly 30 requests and 8K tokens per minute); Resume Forge waits and retries briefly, and if you still see a rate limit message, wait a minute. If a request is reported as too large, shorten the resume or job text, or try openai/gpt-oss-20b.",
+  },
   {
     id: "gemini",
     steps: [
       "Sign in to Google AI Studio with a Google account.",
       "Choose Get API key, then Create API key.",
-      "Copy the key and paste it into Resume Forge.",
+      "Copy the key and paste it into Resume Forge. Leave Model empty to use gemini-3.5-flash-lite.",
     ],
-    note: "Generous free tier, good JSON output. Free-tier prompts may be used by Google to improve products, so avoid pasting anything you consider confidential.",
-  },
-  {
-    id: "groq",
-    steps: [
-      "Create a free account at the Groq console.",
-      "Open API Keys and choose Create API Key.",
-      "Copy the key. It is shown only once.",
-    ],
-    note: "Very fast. Free usage is rate limited, so wait a minute if you see a rate limit message.",
+    note: "The free tier works but has tight per-minute and per-day request limits, so rate limit (429) errors are common; try Groq first. Older model ids such as gemini-2.5-flash and gemini-2.0-flash are retired and give a 404, so do not type them. Free-tier prompts may be used by Google to improve products, so avoid pasting anything you consider confidential.",
   },
   {
     id: "openrouter",
     steps: [
       "Create an OpenRouter account.",
       "Open Keys and create a key.",
-      "Pick a model ending in :free, or keep the default.",
+      "Paste it into Resume Forge. Leave Model empty to use openrouter/free, or type a model id ending in :free.",
     ],
-    note: "One key for many models. Free models are slower and can be busy at peak times.",
+    note: "One key for many models. Free models allow 20 requests per minute and 50 per day (1000 per day once you have bought 10 credits). The free router picks whichever free model is available, so quality and speed vary.",
   },
 ];
 
@@ -68,6 +71,7 @@ function ProviderCard({ entry }: { entry: GuideEntry }) {
       <div className="flex flex-wrap items-center gap-2">
         <CardTitle>{p.label}</CardTitle>
         <Badge tone={p.free ? "success" : "neutral"}>{p.free ? "Free tier" : "Paid"}</Badge>
+        {entry.recommended ? <Badge tone="accent">Recommended</Badge> : null}
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
         {entry.steps.map((s) => (

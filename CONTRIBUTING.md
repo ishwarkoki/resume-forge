@@ -32,7 +32,7 @@ pnpm install        # also installs the git hooks (husky)
 pnpm dev            # web app at the URL Vite prints
 ```
 
-To use the app for real you need a free key from Gemini, Groq or OpenRouter (see the in-app key guide). The key stays in your browser.
+To use the app for real you need a free key from Groq (the default), Gemini or OpenRouter (see the in-app key guide). The key stays in your browser.
 
 ### Commands you will use
 
@@ -229,10 +229,10 @@ Larger than it looks. Start from `SECTION_IDS` and `SECTION_TITLES` in `layout.t
 
 ### An LLM provider
 
-1. [`packages/core/src/llm/providers.ts`](packages/core/src/llm/providers.ts): add the id to `ProviderIdSchema` and an entry in `PROVIDERS` (label, default model, `free`, key URL).
+1. [`packages/core/src/llm/providers.ts`](packages/core/src/llm/providers.ts): add the id to `ProviderIdSchema` and an entry in `PROVIDERS` (label, default model that the provider's docs show as current, `free`, key URL, limits text). An empty Model field always resolves to that default through `resolveModel`.
 2. [`packages/core/src/llm/client.ts`](packages/core/src/llm/client.ts): if the API is OpenAI-compatible, add its chat-completions URL to `OPENAI_COMPAT`. Otherwise add a `case` in `completeText` with its auth header and response shape.
 3. **CSP:** add its API origin to `connect-src` in [`apps/web/public/_headers`](apps/web/public/_headers). Without this the browser blocks the call in production, and the CSP e2e test will catch it.
-4. [`apps/web/e2e/helpers.ts`](apps/web/e2e/helpers.ts): add the origin to the list of aborted providers in `mockLlm`.
+4. [`apps/web/e2e/helpers.ts`](apps/web/e2e/helpers.ts): add the origin to the list of aborted providers in `mockLlm` (the mock answers the default provider, Groq).
 5. [`GuidePage.tsx`](apps/web/src/features/guide/components/GuidePage.tsx): add a key-guide entry. The provider dropdown reads `PROVIDER_LIST` automatically.
 6. Tests in `llm/client.test.ts` using an injected `fetch`; update the provider lists in the README and docs.
 

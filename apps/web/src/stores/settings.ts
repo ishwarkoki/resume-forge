@@ -1,4 +1,9 @@
-import { ProviderIdSchema, type ProviderId } from "@resume-forge/core";
+import {
+  DEFAULT_PROVIDER,
+  normalizeStoredModel,
+  ProviderIdSchema,
+  type ProviderId,
+} from "@resume-forge/core";
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -7,8 +12,8 @@ import { keyStore, safeLocalStorage, STORAGE_KEYS } from "@/lib/storage.ts";
 const ThemeSchema = z.enum(["system", "light", "dark"]);
 export type Theme = z.infer<typeof ThemeSchema>;
 
-const PersistedSettingsSchema = z.object({
-  provider: ProviderIdSchema.catch("gemini"),
+export const PersistedSettingsSchema = z.object({
+  provider: ProviderIdSchema.catch(DEFAULT_PROVIDER),
   model: z.string().catch(""),
   remember: z.boolean().catch(false),
   theme: ThemeSchema.catch("dark"),
@@ -34,7 +39,7 @@ export interface SettingsState {
 export const useSettings = create<SettingsState>()(
   persist(
     (set, get) => ({
-      provider: "gemini",
+      provider: DEFAULT_PROVIDER,
       model: "",
       remember: false,
       theme: "dark",
@@ -59,7 +64,13 @@ export const useSettings = create<SettingsState>()(
       },
       resetAll: () => {
         keyStore.clear();
-        set({ provider: "gemini", model: "", remember: false, apiKey: "", epoch: get().epoch + 1 });
+        set({
+          provider: DEFAULT_PROVIDER,
+          model: "",
+          remember: false,
+          apiKey: "",
+          epoch: get().epoch + 1,
+        });
       },
     }),
     {
@@ -73,7 +84,10 @@ export const useSettings = create<SettingsState>()(
       }),
       merge: (persisted, current) => {
         const parsed = PersistedSettingsSchema.safeParse(persisted);
-        return parsed.success ? { ...current, ...parsed.data } : current;
+        if (!parsed.success) return current;
+        // A saved model id the provider has retired would 404 forever: fall back to the default.
+        const model = normalizeStoredModel(parsed.data.provider, parsed.data.model);
+        return { ...current, ...parsed.data, model };
       },
     },
   ),

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations, JOB_TEXT, mockLlm, RESUME_TEXT } from "./helpers.ts";
 
 test("happy path: resume to editor, with accessibility checks on every step", async ({ page }) => {
-  const { calls } = await mockLlm(page);
+  const { calls, models } = await mockLlm(page);
   await page.goto("/");
 
   // Step 1: resume
@@ -22,6 +22,13 @@ test("happy path: resume to editor, with accessibility checks on every step", as
   await expect(page.getByRole("heading", { name: "Bring your own AI key" })).toBeVisible();
   await expectNoA11yViolations(page);
   await expect(page.getByRole("button", { name: "Analyze" })).toBeDisabled();
+  // Groq is the default provider and the empty Model field means its default model.
+  await expect(page.getByLabel("Provider")).toContainText("Groq");
+  await expect(page.getByLabel("Model (optional)")).toHaveValue("");
+  await expect(page.getByLabel("Model (optional)")).toHaveAttribute(
+    "placeholder",
+    "openai/gpt-oss-120b",
+  );
   await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
   await page.getByRole("button", { name: "Analyze" }).click();
 
@@ -39,6 +46,7 @@ test("happy path: resume to editor, with accessibility checks on every step", as
   await expect(page.getByLabel("Full name")).toHaveValue("Ada Lovelace");
   await expectNoA11yViolations(page);
   expect(calls).toEqual(["analyze", "generate"]);
+  expect(models).toEqual(["openai/gpt-oss-120b", "openai/gpt-oss-120b"]);
 
   // live preview follows the form
   await page.getByLabel("Full name").fill("Ada King");

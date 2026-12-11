@@ -44,7 +44,7 @@ Paste or upload your resume, paste the job, answer a few honest questions, then 
 
 ## Quick start
 
-**Use it.** Open **[resume-forge.ishwarkokkili.workers.dev](https://resume-forge.ishwarkokkili.workers.dev)**. Resume Forge is a static web app, so there is nothing to sign up for. You need a modern browser and an API key from one of Google Gemini, Groq, OpenRouter (all have free tiers), Anthropic Claude or OpenAI. The app has a built-in key guide for each.
+**Use it.** Open **[resume-forge.ishwarkokkili.workers.dev](https://resume-forge.ishwarkokkili.workers.dev)**. Resume Forge is a static web app, so there is nothing to sign up for. You need a modern browser and an API key from one of Groq (recommended, free, the default), Google Gemini, OpenRouter (all have free tiers), Anthropic Claude or OpenAI. The app has a built-in key guide for each.
 
 **Run it locally** (Node 22 or newer):
 
@@ -324,7 +324,7 @@ Check the key is for the provider selected in step 3, with no stray spaces or qu
 <details>
 <summary><b>"Rate limit reached" or "The provider returned an error"</b></summary>
 
-Free tiers are small. Wait a minute and retry, or switch provider in step 3. Your resume and job text are kept.
+Free tiers are small. Resume Forge already waits and retries briefly; if the message stays, wait a minute and retry, or switch provider in step 3. Groq with the default `openai/gpt-oss-120b` is the most dependable free option; Gemini's free tier is tight and often rate limited. A 404 means the model id is unknown or retired: clear the Model field to use the default. Your resume and job text are kept.
 
 </details>
 

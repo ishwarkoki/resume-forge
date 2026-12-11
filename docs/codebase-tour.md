@@ -197,7 +197,7 @@ These are the things that surprise people. Each links to the code that implement
 
 ### No server, direct provider calls
 
-LaTeX cannot run in a Worker and a proxy would handle users' keys, so the Worker only serves static files ([`wrangler.jsonc`](../apps/web/wrangler.jsonc)). Anthropic is called with the `anthropic-dangerous-direct-browser-access` header; Gemini takes the key in `x-goog-api-key`; the others use a Bearer header. Keys are never put in URLs. OpenRouter is called without `response_format`; the other OpenAI-compatible providers send `json_object`.
+LaTeX cannot run in a Worker and a proxy would handle users' keys, so the Worker only serves static files ([`wrangler.jsonc`](../apps/web/wrangler.jsonc)). Anthropic is called with the `anthropic-dangerous-direct-browser-access` header; Gemini takes the key in `x-goog-api-key`; the others use a Bearer header. Keys are never put in URLs. OpenRouter is called without `response_format`; the other OpenAI-compatible providers send `json_object`. Groq is the default provider and an empty Model field resolves to its default, `openai/gpt-oss-120b`; 429 and 503 replies are retried briefly, honouring `Retry-After`.
 
 ### Zod everywhere, and lenient
 

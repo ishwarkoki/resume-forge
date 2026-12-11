@@ -81,14 +81,14 @@ const generation = {
   ],
 };
 
-interface GeminiBody {
-  systemInstruction?: { parts?: { text?: string }[] };
+interface ChatBody {
+  model?: string;
+  messages?: { role?: string; content?: string }[];
 }
 
-function geminiReply(payload: unknown): {
-  candidates: { content: { parts: { text: string }[] } }[];
-} {
-  return { candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }] };
+/** OpenAI-compatible chat completion, which is what the default provider (Groq) speaks. */
+function chatReply(payload: unknown): { choices: { message: { content: string } }[] } {
+  return { choices: [{ message: { content: JSON.stringify(payload) } }] };
 }
 
 /** Mocks every LLM origin. Pass `failAuth` to simulate a rejected key. */
@@ -102,9 +102,10 @@ export async function mockLlm(
     /** Put a bullet that shows Airflow under another name into the generated resume. */
     withEvidence?: boolean;
   } = {},
-): Promise<{ calls: string[] }> {
+): Promise<{ calls: string[]; models: string[] }> {
   const calls: string[] = [];
-  await page.route("**/generativelanguage.googleapis.com/**", async (route) => {
+  const models: string[] = [];
+  await page.route("**/api.groq.com/**", async (route) => {
     if (opts.failAuth?.()) {
       await route.fulfill({
         status: 401,
@@ -113,8 +114,9 @@ export async function mockLlm(
       });
       return;
     }
-    const body = route.request().postDataJSON() as GeminiBody;
-    const system = body.systemInstruction?.parts?.[0]?.text ?? "";
+    const body = route.request().postDataJSON() as ChatBody;
+    models.push(body.model ?? "");
+    const system = body.messages?.find((m) => m.role === "system")?.content ?? "";
     const isAnalyze = system.includes("resume strategist");
     const isRewrite = system.includes("reword ONE line");
     const isDraft = system.includes("ONE resume bullet");
@@ -129,13 +131,18 @@ export async function mockLlm(
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(geminiReply(payload)),
+      body: JSON.stringify(chatReply(payload)),
     });
   });
-  for (const origin of ["api.groq.com", "openrouter.ai", "api.anthropic.com", "api.openai.com"]) {
+  for (const origin of [
+    "generativelanguage.googleapis.com",
+    "openrouter.ai",
+    "api.anthropic.com",
+    "api.openai.com",
+  ]) {
     await page.route(`**/${origin}/**`, (route) => route.abort());
   }
-  return { calls };
+  return { calls, models };
 }
 
 export async function expectNoA11yViolations(page: Page): Promise<void> {

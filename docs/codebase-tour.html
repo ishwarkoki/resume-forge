@@ -1346,7 +1346,9 @@
           <code>anthropic-dangerous-direct-browser-access</code> header; Gemini takes the key in
           <code>x-goog-api-key</code>; the others use a Bearer header. Keys are never put in URLs.
           OpenRouter is called without <code>response_format</code>; the other OpenAI-compatible
-          providers send <code>json_object</code>.
+          providers send <code>json_object</code>. Groq is the default provider and an empty Model
+          field resolves to its default, <code>openai/gpt-oss-120b</code>; 429 and 503 replies are
+          retried briefly, honouring <code>Retry-After</code>.
         </p>
         <h3 id="zod-everywhere-and-lenient">Zod everywhere, and lenient</h3>
         <p>
