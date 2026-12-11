@@ -1,0 +1,628 @@
+<!doctype html>
+<!-- Static mockup for docs/build-from-scratch-design.md. Not wired into the app. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build from scratch: mockup</title>
+    <style>
+      :root {
+        --s50: #f7f6f2;
+        --s100: #eeede7;
+        --s200: #e2e0d8;
+        --s300: #cbc9c0;
+        --s400: #8b8e95;
+        --s500: #6b6e76;
+        --s600: #53565e;
+        --s700: #41444b;
+        --s800: #2e3035;
+        --s900: #212226;
+        --s950: #17181b;
+        --acc: #ffd60a;
+        --acc50: #fffbe0;
+        --acc700: #6e5200;
+        --sans: "Inter Variable", Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+        --display: "Bricolage Grotesque Variable", "Bricolage Grotesque", var(--sans);
+        --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--s950);
+        color: var(--s100);
+        font: 14px/1.5 var(--sans);
+        padding: 32px 20px 64px;
+      }
+      ::selection {
+        background: var(--acc);
+        color: #08090a;
+      }
+      .board {
+        display: grid;
+        gap: 28px;
+        grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .frame-label {
+        font: 12px var(--mono);
+        color: var(--s400);
+        margin: 0 0 8px;
+      }
+      .screen {
+        background: var(--s950);
+        border: 1px solid var(--s800);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--s800);
+      }
+      .brand {
+        font: 800 15px var(--display);
+        letter-spacing: -0.02em;
+      }
+      .steps {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--s400);
+      }
+      .dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 1px solid var(--s700);
+        display: inline-grid;
+        place-items: center;
+        font: 600 11px var(--sans);
+      }
+      .dot.on {
+        background: var(--acc);
+        border-color: var(--acc);
+        color: var(--s950);
+      }
+      .dot.done {
+        border-color: rgba(255, 214, 10, 0.6);
+        color: #ffea66;
+        background: rgba(255, 214, 10, 0.1);
+      }
+      .line {
+        width: 12px;
+        height: 1px;
+        background: var(--s800);
+      }
+      .line.done {
+        background: var(--acc);
+      }
+      .cur {
+        color: var(--s50);
+        font-weight: 600;
+        margin-left: 4px;
+      }
+      main {
+        padding: 24px 20px;
+      }
+      h1 {
+        font: 700 24px/1.2 var(--display);
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--s50);
+      }
+      h2 {
+        font: 700 16px var(--display);
+        letter-spacing: -0.02em;
+        margin: 0 0 12px;
+        color: var(--s50);
+      }
+      .sub {
+        color: var(--s400);
+        margin: 8px 0 18px;
+        max-width: 60ch;
+      }
+      .card {
+        background: var(--s900);
+        border: 1px solid var(--s800);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .door {
+        display: inline-flex;
+        gap: 6px;
+        color: var(--s100);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--s600);
+        font-weight: 500;
+      }
+      .door:hover {
+        text-decoration-color: var(--acc);
+      }
+      .drop {
+        border: 1px dashed var(--s700);
+        border-radius: 10px;
+        padding: 18px;
+        text-align: center;
+        color: var(--s400);
+        margin-bottom: 12px;
+      }
+      label {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--s200);
+        margin-bottom: 4px;
+      }
+      textarea,
+      input[type="text"] {
+        width: 100%;
+        background: var(--s950);
+        color: var(--s100);
+        border: 1px solid var(--s700);
+        border-radius: 8px;
+        padding: 10px;
+        font: 13px/1.55 var(--sans);
+      }
+      textarea.mono {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--s400);
+        margin-top: 6px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font: 600 13px var(--sans);
+        border: 0;
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--acc);
+        color: var(--s950);
+      }
+      .btn.secondary {
+        background: var(--s900);
+        color: var(--s100);
+        border: 1px solid var(--s700);
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--s300);
+        padding: 0 8px;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--s950);
+        border: 1px solid var(--s800);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 3px;
+        margin-bottom: 14px;
+      }
+      .seg button {
+        background: transparent;
+        border: 0;
+        color: var(--s300);
+        font: 500 12.5px var(--sans);
+        padding: 8px 6px;
+        border-radius: 7px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--s800);
+        color: var(--s50);
+        box-shadow: inset 0 0 0 1px var(--acc);
+      }
+      .sec {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 4px;
+        border-top: 1px solid var(--s800);
+      }
+      .sec:first-of-type {
+        border-top: 0;
+      }
+      .sec input {
+        accent-color: var(--acc);
+        width: 16px;
+        height: 16px;
+      }
+      .sec .name {
+        font-weight: 600;
+        color: var(--s50);
+        min-width: 96px;
+      }
+      .sec .what {
+        color: var(--s400);
+        font-size: 12.5px;
+        flex: 1;
+      }
+      .sec.off .name {
+        color: var(--s500);
+      }
+      .mv {
+        display: flex;
+        gap: 2px;
+      }
+      .mv button {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: transparent;
+        border: 1px solid var(--s800);
+        color: var(--s400);
+        font-size: 11px;
+      }
+      details {
+        margin-top: 14px;
+        border-top: 1px solid var(--s800);
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--s200);
+      }
+      .status {
+        font: 12px var(--mono);
+        color: var(--s300);
+        margin-bottom: 12px;
+      }
+      .status b {
+        color: #ffea66;
+        font-weight: 600;
+      }
+      .entry {
+        padding: 12px 0;
+        border-top: 1px solid var(--s800);
+      }
+      .entry:first-of-type {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: 1.2fr 1.2fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .facts input {
+        padding: 6px 8px;
+        font-size: 12.5px;
+      }
+      .missing {
+        background: rgba(255, 214, 10, 0.07);
+        border-color: rgba(255, 214, 10, 0.45) !important;
+      }
+      .missing::placeholder {
+        color: #e8c84a;
+      }
+      .bullets {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--s200);
+        font-size: 13px;
+      }
+      .bullets li {
+        margin: 3px 0;
+      }
+      .ask {
+        margin-top: 8px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        background: var(--s950);
+        border: 1px solid var(--s800);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+        color: var(--s300);
+      }
+      .ask input {
+        flex: 1;
+        padding: 5px 8px;
+        font-size: 12.5px;
+      }
+      .note {
+        font-size: 12px;
+        color: #e8c84a;
+        margin-top: 4px;
+      }
+      .sechead {
+        font: 600 13px var(--sans);
+        color: var(--s300);
+        margin: 14px 0 8px;
+      }
+      .warn {
+        font-size: 12px;
+        color: var(--s400);
+        margin-right: auto;
+        align-self: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <!-- 1. First screen: hero unchanged + quiet door -->
+      <section>
+        <p class="frame-label">1 / First screen (tailor track, unchanged) + quiet door</p>
+        <div class="screen">
+          <div class="bar">
+            <span class="brand">Resume Forge</span>
+            <span class="steps"
+              ><span class="dot on">1</span><span class="cur">Resume</span><span class="line"></span
+              ><span class="dot">2</span><span class="line"></span><span class="dot">3</span
+              ><span class="line"></span><span class="dot">4</span><span class="line"></span
+              ><span class="dot">5</span></span
+            >
+          </div>
+          <main>
+            <h1>Tailor your resume to any job, honestly.</h1>
+            <p class="sub">
+              Start with the resume you already have. We reword and reorder what is true, and flag
+              what is missing, so you never claim something you cannot back up.
+            </p>
+            <p style="margin: -6px 0 18px">
+              <a class="door" href="#notes">No resume yet? Build one from your notes &rarr;</a>
+            </p>
+            <div class="card">
+              <h2>1. Your current resume</h2>
+              <div class="drop">Drop a PDF here, or click to choose</div>
+              <label for="r">Resume text</label>
+              <textarea
+                id="r"
+                class="mono"
+                rows="4"
+                placeholder="Paste your resume here, or upload a PDF above."
+              ></textarea>
+            </div>
+            <div class="footer">
+              <span></span
+              ><button class="btn primary" disabled style="opacity: 0.5">Next &rarr;</button>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 2. Notes -->
+      <section id="notes">
+        <p class="frame-label">2 / Build track, step 1: Notes</p>
+        <div class="screen">
+          <div class="bar">
+            <span class="brand">Resume Forge</span>
+            <span class="steps"
+              ><span class="dot on">1</span><span class="cur">Notes</span><span class="line"></span
+              ><span class="dot">2</span><span class="line"></span><span class="dot">3</span
+              ><span class="line"></span><span class="dot">4</span><span class="line"></span
+              ><span class="dot">5</span></span
+            >
+          </div>
+          <main>
+            <h1>Start from your notes.</h1>
+            <p class="sub">
+              Paste everything: jobs, internships, projects, school, skills, links. Any order, any
+              shape. We only use what you write here, and we ask before filling any gap.
+            </p>
+            <div class="card">
+              <div class="row">
+                <label for="n" style="margin: 0">Your notes</label
+                ><button class="btn ghost">Insert an outline</button>
+              </div>
+              <textarea id="n" rows="8" style="margin-top: 6px">
+cs junior at UT Austin, grad may 2027, gpa 3.6
+built a discord bot for our club in python (discord.py), ~300 members use it
+barista at Blue Bottle summer 2024, trained 2 new hires
+did some freelance website stuff
+skills: python, sql, git, figma
+ana.r@example.com, austin tx, github.com/anar</textarea>
+              <p class="hint">412 characters. Messy is fine.</p>
+              <details>
+                <summary>See an example</summary>
+                <p class="hint">
+                  A few lines per job or project is enough: what, where, when, and anything you
+                  remember about results.
+                </p>
+              </details>
+            </div>
+            <div class="footer">
+              <a class="door" href="#">Have a resume already? Tailor it instead</a
+              ><button class="btn primary">Next &rarr;</button>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 3. Sections -->
+      <section>
+        <p class="frame-label">3 / Build track, step 2: Sections (+ optional job)</p>
+        <div class="screen">
+          <div class="bar">
+            <span class="brand">Resume Forge</span>
+            <span class="steps"
+              ><span class="dot done">&#10003;</span><span class="line done"></span
+              ><span class="dot on">2</span><span class="cur">Sections</span
+              ><span class="line"></span><span class="dot">3</span><span class="line"></span
+              ><span class="dot">4</span><span class="line"></span><span class="dot">5</span></span
+            >
+          </div>
+          <main>
+            <h1>What should your resume include?</h1>
+            <p class="sub">
+              Pick the closest fit, then adjust. You can still reorder and hide sections in the
+              editor.
+            </p>
+            <div class="card">
+              <div class="seg" role="group" aria-label="Profile">
+                <button aria-pressed="true">Student or new grad</button
+                ><button aria-pressed="false">Changing careers</button
+                ><button aria-pressed="false">Experienced</button>
+              </div>
+              <div class="sec">
+                <input type="checkbox" checked aria-label="Education" /><span class="name"
+                  >Education</span
+                ><span class="what">School, degree, dates, GPA if you want it</span
+                ><span class="mv"
+                  ><button aria-label="Move up">&uarr;</button
+                  ><button aria-label="Move down">&darr;</button></span
+                >
+              </div>
+              <div class="sec">
+                <input type="checkbox" checked aria-label="Projects" /><span class="name"
+                  >Projects</span
+                ><span class="what">Class, club and personal projects</span
+                ><span class="mv"><button>&uarr;</button><button>&darr;</button></span>
+              </div>
+              <div class="sec">
+                <input type="checkbox" checked aria-label="Experience" /><span class="name"
+                  >Experience</span
+                ><span class="what">Jobs, internships, volunteering</span
+                ><span class="mv"><button>&uarr;</button><button>&darr;</button></span>
+              </div>
+              <div class="sec">
+                <input type="checkbox" checked aria-label="Skills" /><span class="name">Skills</span
+                ><span class="what">Only what your notes mention</span
+                ><span class="mv"><button>&uarr;</button><button>&darr;</button></span>
+              </div>
+              <div class="sec off">
+                <input type="checkbox" aria-label="Summary" /><span class="name">Summary</span
+                ><span class="what">Two sentences, written from your facts</span
+                ><span class="mv"><button>&uarr;</button><button>&darr;</button></span>
+              </div>
+              <div class="sec off">
+                <input type="checkbox" aria-label="Certifications" /><span class="name"
+                  >Certifications</span
+                ><span class="what">Certificates and awards</span
+                ><span class="mv"><button>&uarr;</button><button>&darr;</button></span>
+              </div>
+              <details>
+                <summary>Aiming at a specific job? (optional)</summary>
+                <p class="hint">
+                  Add the posting to get the keyword check and a cover letter. Skip it for a general
+                  resume.
+                </p>
+              </details>
+            </div>
+            <div class="footer">
+              <button class="btn secondary">&larr; Back</button
+              ><button class="btn primary">Next &rarr;</button>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- 4. Review -->
+      <section>
+        <p class="frame-label">4 / Build track, step 4: Review (what we understood)</p>
+        <div class="screen">
+          <div class="bar">
+            <span class="brand">Resume Forge</span>
+            <span class="steps"
+              ><span class="dot done">&#10003;</span><span class="line done"></span
+              ><span class="dot done">&#10003;</span><span class="line done"></span
+              ><span class="dot done">&#10003;</span><span class="line done"></span
+              ><span class="dot on">4</span><span class="cur">Review</span><span class="line"></span
+              ><span class="dot">5</span></span
+            >
+          </div>
+          <main>
+            <h1>Here's what we understood.</h1>
+            <p class="sub">
+              Fix anything we got wrong. Blank fields stay blank on your resume: we never guess
+              dates, employers or numbers.
+            </p>
+            <div class="card">
+              <p class="status"><b>3</b> things to check</p>
+              <p class="sechead">Projects</p>
+              <div class="entry">
+                <div class="facts">
+                  <input type="text" value="Club Discord bot" aria-label="Name" /><input
+                    type="text"
+                    value="Python, discord.py"
+                    aria-label="Tech"
+                  /><input type="text" class="missing" placeholder="Add dates" aria-label="Dates" />
+                </div>
+                <ul class="bullets">
+                  <li>Built a Discord bot in Python (discord.py) used by ~300 club members</li>
+                </ul>
+              </div>
+              <p class="sechead">Experience</p>
+              <div class="entry">
+                <div class="facts">
+                  <input type="text" value="Barista" aria-label="Role" /><input
+                    type="text"
+                    value="Blue Bottle"
+                    aria-label="Company"
+                  /><input type="text" value="Summer 2024" aria-label="Dates" />
+                </div>
+                <ul class="bullets">
+                  <li>Trained 2 new hires</li>
+                </ul>
+                <div class="ask">
+                  What else did you do day to day?
+                  <input type="text" placeholder="A few words is enough (optional)" />
+                </div>
+              </div>
+              <div class="entry">
+                <div class="facts">
+                  <input
+                    type="text"
+                    class="missing"
+                    placeholder="Add a title"
+                    aria-label="Role"
+                  /><input
+                    type="text"
+                    class="missing"
+                    placeholder="Leave blank or add a client"
+                    aria-label="Company"
+                  /><input type="text" class="missing" placeholder="Add dates" aria-label="Dates" />
+                </div>
+                <p class="note">
+                  Your notes say "did some freelance website stuff", so we left the title, client
+                  and dates blank. What did you build, and for whom?
+                </p>
+                <div class="ask">
+                  <input
+                    type="text"
+                    placeholder="e.g. 2 sites for local cafes in WordPress, 2023"
+                  /><button class="btn ghost">Leave out</button>
+                </div>
+              </div>
+            </div>
+            <div class="footer">
+              <button class="btn secondary">&larr; Back</button
+              ><span class="warn">Replaces the resume in your editor.</span
+              ><button class="btn primary">Draft my resume</button>
+            </div>
+          </main>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
