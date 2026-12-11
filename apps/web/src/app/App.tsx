@@ -2,6 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import { Route, Routes } from "react-router";
 import { GuidePage } from "@/features/guide/components/GuidePage.tsx";
 import { Header } from "./components/Header.tsx";
+import { BuildRoute } from "./routes/BuildRoute.tsx";
 import { WizardPage } from "./routes/WizardPage.tsx";
 
 function PrivacyFooter() {
@@ -31,6 +32,7 @@ export function App() {
             </>
           }
         />
+        <Route path="/build" element={<BuildRoute />} />
         <Route path="*" element={<WizardPage />} />
       </Routes>
       <PrivacyFooter />

@@ -215,6 +215,12 @@ The cover letter has its own tab, uses the same template and colour, and exports
 
 None of these carries a watermark, ever.
 
+### No resume yet? Build one from your notes
+
+On the first screen, choose **No resume yet? Build one from your notes** (or open `/build`). Paste everything in any order: jobs, internships, projects, school, skills, links. Pick a starting point (student, changing careers, experienced), optionally paste a job posting for a keyword check and cover letter, then add your AI key.
+
+The app reads your notes and shows **what it understood** before drafting anything. Anything your notes do not support, such as an employer, a date or a skill, is left blank and flagged; you can fill it in or confirm it is true. Drafting rewords only your own lines, and any line where the AI adds something your notes do not say keeps your wording. No AI key? Choose **Write it myself** for a blank resume with the email, phone and links from your notes. In the editor, **Tailor this resume to a job** continues into the normal flow. Replacing a resume that is already in the editor shows a warning first.
+
 ### Light, dark and phone
 
 The app follows your system theme, with a toggle in the header. It is usable at phone width too.

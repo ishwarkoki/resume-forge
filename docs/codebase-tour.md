@@ -91,6 +91,22 @@ ATS pill / Fix all ──► KeywordDialog (features/keywords)
 
 The AI only ever sees evidence lines from the resume or profile, or the user's own attested note. The user can also type the bullet themselves and skip the AI entirely. See the [guard gotcha](#keyword-drafts-and-the-heuristic-guard).
 
+### What happens when you build from notes
+
+```
+/build or the "No resume yet?" link ──► wizard.track = "build"
+Notes ► Sections ► AI key ► Review ► Editor     (features/build, one lazy chunk)
+   notes (+ job posting) ──► extractNotesPrompt ──► completeJson ──► finishExtraction
+        verify: blank anything the notes don't support, flag it, plan questions
+   Review: fix, answer, "It's true, keep it", "Leave blank", "Leave out"
+   ──► polishPrompt ──► completeJson ──► finishPolish
+        per-line checks; a rejected line keeps the user's own wording
+   ──► wizard.loadBuiltResume ──► the same editor (no Cover letter tab without a job)
+"Write it myself": manualResume(notes) ──► editor, no model call
+```
+
+Everything above the editor lives in `packages/core/src/build` and the stores in `stores/build.ts`; the step screens are lazy-loaded. "Tailor this resume to a job" in the editor calls `startTailorFrom` to continue in the tailor track.
+
 ## Monorepo map
 
 pnpm workspace ([`pnpm-workspace.yaml`](../pnpm-workspace.yaml)); TypeScript config shared via [`tsconfig.base.json`](../tsconfig.base.json).
@@ -119,6 +135,7 @@ pnpm workspace ([`pnpm-workspace.yaml`](../pnpm-workspace.yaml)); TypeScript con
 | [`tighten/tighten.ts`](../packages/core/src/tighten/tighten.ts) | `extractFacts`, `checkRewrite`, `collectTightenTargets`, `vetTightenEdits`, `applyTightenEdits`, `tightenPrompt`                                                                                                                                                                                                                                                                                                                                                              |
 | [`rewrite/`](../packages/core/src/rewrite/fields.ts)            | `fields.ts`: `buildFieldIndex`, `matchSelection`, `sectionFromHeading`, `buildContactIndex`. `rewrite.ts`: `rewriteFieldPrompt`, `checkFieldRewrite`                                                                                                                                                                                                                                                                                                                          |
 | [`cover/normalize.ts`](../packages/core/src/cover/normalize.ts) | `normalizeCoverLetter`: strips sign-offs and names models repeat in the body                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [`build/`](../packages/core/src/build/verify.ts)                | Build from notes: `notes.ts` (extract prompt), `verify.ts` (`finishExtraction`), `gaps.ts`, `polish.ts` (`finishPolish`), `ground.ts` (truth checks), `presets.ts`, `contact.ts`, `plain.ts`                                                                                                                                                                                                                                                                                  |
 | [`tex/tex.ts`](../packages/core/src/tex/tex.ts)                 | `resumeToTex`, `coverLetterToTex`, `escapeTex`                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### `apps/web/src`
@@ -128,6 +145,7 @@ pnpm workspace ([`pnpm-workspace.yaml`](../pnpm-workspace.yaml)); TypeScript con
 | [`app/`](../apps/web/src/app/App.tsx)                                                                                                     | Shell: providers, header, stepper, [`WizardPage`](../apps/web/src/app/routes/WizardPage.tsx), `useGate`                     |
 | [`stores/`](../apps/web/src/stores/wizard.ts)                                                                                             | `wizard.ts`, `settings.ts`, `focus.ts`, `gating.ts` (Zustand)                                                               |
 | `features/resume-input`, `job-input`, `provider-settings`, `interview`                                                                    | One folder per wizard step (components, hooks, prompt builders)                                                             |
+| [`features/build`](../apps/web/src/features/build/BuildSteps.tsx)                                                                         | "Build from notes" steps (Notes, Sections, key, Review) and the extract and polish hooks. One lazy chunk                    |
 | [`features/keywords`](../apps/web/src/features/keywords/KeywordDialog.tsx)                                                                | `KeywordDialog` (fix a missing keyword: evidence or own note, diff, accept) and `useKeywordDraft` (gate, model call, guard) |
 | [`features/editor`](../apps/web/src/features/editor/components/EditorStep.tsx)                                                            | `EditorStep`, `ResumeForm`, `CoverLetterForm`, sortable sections, `AtsPanel`, `SuggestedProjects`                           |
 | [`features/pdf`](../apps/web/src/features/pdf/render.ts)                                                                                  | The PDF engine: `render.ts`, `documents.tsx`, `theme.ts`, `text.ts`, `pages.ts`, `pick.ts`, `PdfPreview.tsx`, pickers       |

@@ -52,6 +52,7 @@ export const STORAGE_KEYS = {
   settings: "rf.settings.v1",
   wizard: "rf.wizard.v1",
   apiKey: "rf.apiKey.v1",
+  build: "rf.build.v1",
 } as const;
 
 /** API key: sessionStorage by default, localStorage only when the user opts in. */

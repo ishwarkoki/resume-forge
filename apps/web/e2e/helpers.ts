@@ -51,6 +51,108 @@ const analysis = {
   ],
 };
 
+/** Messy notes for the build-from-notes flow. Facts here are what the mocked extraction may use. */
+export const NOTES_TEXT = [
+  "Maya Chen, maya@example.com, 555-0142, Austin TX",
+  "Barista at Blue Bottle Coffee, summer 2024. Trained new hires, ran the morning rush, handled the register.",
+  "Freelance web design for local shops, built 3 sites with WordPress.",
+  "Class project: Budget Tracker app in React and Node for CS 301, fall 2024. Built the expense charts.",
+  "UT Austin, BS Computer Science, expected May 2026.",
+  "Skills: JavaScript, React, Node, SQL.",
+].join("\n");
+const BUILD_JOB_TEXT =
+  "Junior Web Developer at Acme. You will build React and Node features with a small team and care about clear UI.";
+export const UNSUPPORTED_COMPANY = "Self-employed";
+export const INVENTED_METRIC = "40%";
+
+/** What the mocked extraction returns: it invents an employer, dates and a skill on purpose. */
+function defaultExtraction(withJob: boolean) {
+  return {
+    profile: {
+      basics: {
+        name: "Maya Chen",
+        email: "maya@example.com",
+        phone: "555-0142",
+        location: "Austin TX",
+        links: [],
+      },
+      summary: "",
+      skills: [
+        { category: "Languages", items: ["JavaScript", "React", "Node", "SQL", "Kubernetes"] },
+      ],
+      experience: [
+        {
+          role: "Barista",
+          company: "Blue Bottle Coffee",
+          location: "",
+          dates: "summer 2024",
+          bullets: ["Trained new hires.", "Ran the morning rush."],
+        },
+        {
+          role: "Freelance web design",
+          company: UNSUPPORTED_COMPANY,
+          location: "",
+          dates: "2021 - 2023",
+          bullets: ["Built 3 sites with WordPress."],
+        },
+      ],
+      projects: [
+        {
+          name: "Budget Tracker",
+          tech: "React, Node",
+          dates: "fall 2024",
+          link: "",
+          bullets: ["Built the expense charts."],
+        },
+      ],
+      education: [
+        {
+          school: "UT Austin",
+          degree: "BS Computer Science",
+          location: "",
+          dates: "expected May 2026",
+          details: "",
+        },
+      ],
+      certifications: [],
+    },
+    job: withJob
+      ? {
+          company: "Acme",
+          title: "Junior Web Developer",
+          must_have: ["React", "Node"],
+          nice_to_have: ["SQL"],
+        }
+      : {},
+    questions: [],
+    unplaced: [],
+  };
+}
+
+/** What the mocked polish returns: one clean reword and one that invents a metric. */
+function defaultPolish(withJob: boolean) {
+  return {
+    edits: [
+      { id: "experience.0.bullets.0", text: "Trained new hires during the summer." },
+      {
+        id: "experience.0.bullets.1",
+        text: `Ran the morning rush, cutting wait times by ${INVENTED_METRIC}.`,
+      },
+    ],
+    summary: "",
+    skills: [{ category: "Languages", items: ["JavaScript", "React", "Node", "SQL"] }],
+    cover_letter: withJob
+      ? {
+          date: "",
+          recipient: { name: "", title: "Hiring Manager", company: "Acme" },
+          salutation: "Dear Hiring Manager,",
+          paragraphs: ["I would like to join Acme as a Junior Web Developer."],
+          closing: "Sincerely,",
+        }
+      : null,
+  };
+}
+
 const DAG_BULLET = "Scheduled nightly DAG runs with cron and a custom scheduler.";
 
 function buildGeneration(withEvidence: boolean) {
@@ -101,6 +203,10 @@ export async function mockLlm(
     draftText?: string;
     /** Put a bullet that shows Airflow under another name into the generated resume. */
     withEvidence?: boolean;
+    /** Raw reply to the notes-extraction call (default: NOTES_TEXT with an invented employer). */
+    extraction?: unknown;
+    /** Raw reply to the polish call (default: one clean edit, one that invents a metric). */
+    polish?: unknown;
   } = {},
 ): Promise<{ calls: string[]; models: string[] }> {
   const calls: string[] = [];
@@ -117,17 +223,35 @@ export async function mockLlm(
     const body = route.request().postDataJSON() as ChatBody;
     models.push(body.model ?? "");
     const system = body.messages?.find((m) => m.role === "system")?.content ?? "";
+    const userText = body.messages?.find((m) => m.role === "user")?.content ?? "";
+    const isExtract = system.includes("You turn a person's own notes into resume data.");
+    const isPolish = system.includes("You polish resume lines written from a person's own notes.");
     const isAnalyze = system.includes("resume strategist");
     const isRewrite = system.includes("reword ONE line");
     const isDraft = system.includes("ONE resume bullet");
-    calls.push(isDraft ? "draft" : isRewrite ? "rewrite" : isAnalyze ? "analyze" : "generate");
-    const payload = isDraft
-      ? { text: opts.draftText ?? "" }
-      : isRewrite
-        ? { text: opts.rewriteText ?? "" }
-        : isAnalyze
-          ? analysis
-          : buildGeneration(opts.withEvidence === true);
+    const kind = isExtract
+      ? "extract"
+      : isPolish
+        ? "polish"
+        : isDraft
+          ? "draft"
+          : isRewrite
+            ? "rewrite"
+            : isAnalyze
+              ? "analyze"
+              : "generate";
+    calls.push(kind);
+    const payload = isExtract
+      ? (opts.extraction ?? defaultExtraction(userText.includes("JOB DESCRIPTION:")))
+      : isPolish
+        ? (opts.polish ?? defaultPolish(userText.includes('"job_description"')))
+        : isDraft
+          ? { text: opts.draftText ?? "" }
+          : isRewrite
+            ? { text: opts.rewriteText ?? "" }
+            : isAnalyze
+              ? analysis
+              : buildGeneration(opts.withEvidence === true);
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -184,4 +308,68 @@ export async function reachEditor(page: Page): Promise<void> {
   await page.getByText("Bridge", { exact: true }).click();
   await page.getByRole("button", { name: "Generate documents" }).click();
   await expect(page.getByRole("img", { name: /Resume preview, page 1/ })).toBeVisible();
+}
+
+/** Records every toast's text from now on, so a short toast is not missed while the editor renders. */
+export async function recordToasts(page: Page): Promise<() => Promise<string[]>> {
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    Object.assign(window, { __toasts: seen });
+    new MutationObserver(() => {
+      document.querySelectorAll("[data-sonner-toast]").forEach((el) => {
+        if (el.textContent) seen.add(el.textContent);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  return () =>
+    page.evaluate(() => {
+      const seen: unknown = Reflect.get(window, "__toasts");
+      return seen instanceof Set ? Array.from(seen as Set<string>) : [];
+    });
+}
+
+/** Switches the theme class directly (the app defaults to dark). */
+export async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {
+  await page.evaluate(
+    (t) => document.documentElement.classList.toggle("dark", t === "dark"),
+    theme,
+  );
+}
+
+/** Opens /build (the deep link) and fills the notes, with an optional job posting, up to the AI key step. */
+export async function reachBuildKey(page: Page, opts: { withJob?: boolean } = {}): Promise<void> {
+  await page.goto("/build");
+  await page.getByLabel("Your notes", { exact: true }).fill(NOTES_TEXT);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("heading", { name: "What should your resume include?" }),
+  ).toBeVisible();
+  if (opts.withJob === true) {
+    await page.getByText("Aiming at a specific job? (optional)").click();
+    await page.getByLabel("Job posting (optional)").fill(BUILD_JOB_TEXT);
+  }
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("API key", { exact: true }).fill("fake-key-for-tests-123");
+}
+
+/** Walks the build track with the mocked LLM until Review is showing. */
+export async function reachBuildReview(
+  page: Page,
+  opts: { withJob?: boolean } = {},
+): Promise<void> {
+  await reachBuildKey(page, opts);
+  await page.getByRole("button", { name: "Read my notes" }).click();
+  await expect(page.getByRole("heading", { name: "Here's what we understood." })).toBeVisible();
+}
+
+/** Walks the build track with the mocked LLM until the editor shows the resume preview. */
+export async function reachBuildEditor(
+  page: Page,
+  opts: { withJob?: boolean } = {},
+): Promise<void> {
+  await reachBuildReview(page, opts);
+  await page.getByRole("button", { name: "Draft my resume" }).click();
+  await expect(page.getByRole("img", { name: /Resume preview, page 1/ })).toBeVisible({
+    timeout: 30_000,
+  });
 }

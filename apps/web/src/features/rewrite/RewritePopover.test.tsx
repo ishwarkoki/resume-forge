@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type * as Core from "@resume-forge/core";
-import type { FieldCandidate } from "@resume-forge/core";
+import type { FieldCandidate, Job } from "@resume-forge/core";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,9 +28,9 @@ const candidate: FieldCandidate = {
   section: "experience",
 };
 
-function setup(onClose = vi.fn(), c: FieldCandidate = candidate) {
+function setup(onClose = vi.fn(), c: FieldCandidate = candidate, job: Job | null = sampleJob) {
   useWizard.getState().reset();
-  useWizard.getState().setGeneration(sampleGeneration, sampleJob);
+  useWizard.getState().setGeneration(sampleGeneration, job);
   useFocusRequest.setState({ request: null, bridge: null });
   useSettings.setState({ apiKey: "k".repeat(24) });
   render(
@@ -50,6 +50,18 @@ beforeEach(() => {
 });
 
 describe("RewritePopover", () => {
+  it("says Improve this line when there is no job", async () => {
+    const user = userEvent.setup();
+    setup(vi.fn(), candidate, null);
+    expect(screen.getByRole("dialog", { name: "Improve this line" })).toBeInTheDocument();
+    complete.mockResolvedValue({
+      text: "Engineered ETL pipelines in Python processing 2M rows daily.",
+    });
+    await user.click(screen.getByRole("button", { name: "Improve this line" }));
+    await screen.findByRole("button", { name: "Accept" });
+    expect(complete.mock.calls[0]?.[1]?.user).not.toContain("MUST HAVE");
+  });
+
   it("shows a word diff and writes the accepted text into only that bullet", async () => {
     const user = userEvent.setup();
     const onClose = setup();

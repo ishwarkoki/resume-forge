@@ -11,6 +11,8 @@ import { TightenPanel } from "@/features/tighten/TightenPanel.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import { sectionFieldId, useFocusRequest } from "@/stores/focus.ts";
 import { useWizard, type DocTab } from "@/stores/wizard.ts";
+import { NotesPanel } from "./NotesPanel.tsx";
+import { TailorBridge } from "./TailorBridge.tsx";
 import { AtsPanel } from "./AtsPanel.tsx";
 import { CoverLetterForm } from "./CoverLetterForm.tsx";
 import { ResumeForm } from "./ResumeForm.tsx";
@@ -20,13 +22,14 @@ export function EditorStep() {
   const resume = useWizard((s) => s.resume);
   const letter = useWizard((s) => s.coverLetter);
   const job = useWizard((s) => s.job);
+  const origin = useWizard((s) => s.origin);
   const rev = useWizard((s) => s.resumeRev);
   const suggested = useWizard((s) => s.suggestedProjects);
   const added = useWizard((s) => s.addedProjects);
   const addProject = useWizard((s) => s.addSuggestedProject);
   const layout = useWizard((s) => s.layout);
   const setLayout = useWizard((s) => s.setLayout);
-  const [tab, setTab] = useState<DocTab>("resume");
+  const [tabState, setTab] = useState<DocTab>("resume");
   const [pick, setPick] = useState<{ pick: PdfPick; seq: number } | null>(null);
   const request = useFocusRequest((s) => s.request);
   const [seenRequest, setSeenRequest] = useState(0);
@@ -82,6 +85,8 @@ export function EditorStep() {
   }, []);
 
   if (!resume || !letter) return null;
+  // Without a job there is no cover letter, whatever tab was remembered.
+  const tab = job ? tabState : "resume";
   return (
     <Tabs
       value={tab}
@@ -94,7 +99,7 @@ export function EditorStep() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TabsList aria-label="Document">
           <TabsTrigger value="resume">Resume</TabsTrigger>
-          <TabsTrigger value="cover">Cover letter</TabsTrigger>
+          {job && <TabsTrigger value="cover">Cover letter</TabsTrigger>}
         </TabsList>
         <ExportBar kind={tab} resume={resume} letter={letter} layout={layout} />
       </div>
@@ -128,14 +133,17 @@ export function EditorStep() {
             )}
           </div>
           <TabsContent value="resume" className="space-y-4">
-            {job && <AtsPanel resume={resume} job={job} />}
+            {job ? <AtsPanel resume={resume} job={job} /> : <TailorBridge resume={resume} />}
             <SuggestedProjects projects={suggested} added={added} onAdd={addProject} />
             <TightenPanel />
+            {origin === "build" && <NotesPanel />}
             <ResumeForm key={rev} />
           </TabsContent>
-          <TabsContent value="cover">
-            <CoverLetterForm />
-          </TabsContent>
+          {job && (
+            <TabsContent value="cover">
+              <CoverLetterForm />
+            </TabsContent>
+          )}
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-24">

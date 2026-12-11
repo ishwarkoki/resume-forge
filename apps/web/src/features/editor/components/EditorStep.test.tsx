@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
 import { sampleGeneration, sampleJob } from "@/test/fixtures.ts";
+import { useBuild } from "@/stores/build.ts";
 import { useWizard } from "@/stores/wizard.ts";
 import { EditorStep } from "./EditorStep.tsx";
 
@@ -107,5 +108,47 @@ describe("EditorStep", () => {
     expect(screen.getByTestId("pdf-preview")).toHaveAttribute("data-kind", "cover");
     await user.type(screen.getByLabelText("Salutation"), "!");
     expect(useWizard.getState().coverLetter?.salutation).toBe("Dear Pat,!");
+  });
+});
+
+describe("EditorStep without a job", () => {
+  function setupNoJob(origin: "build" | "tailor" = "build") {
+    useWizard.getState().reset();
+    useWizard.getState().setGeneration(sampleGeneration, null);
+    useWizard.setState({ origin });
+    return render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TooltipProvider>
+          <EditorStep />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  it("has no cover letter tab and offers the tailor bridge", () => {
+    setupNoJob();
+    expect(screen.getByRole("tab", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Cover letter" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tailor this resume to a job/ })).toBeInTheDocument();
+    expect(screen.queryByText(/ATS/)).not.toBeInTheDocument();
+  });
+
+  it("starts the tailor track from this resume", async () => {
+    const user = userEvent.setup();
+    setupNoJob();
+    const startTailorFrom = vi.fn();
+    useWizard.setState({ startTailorFrom });
+    await user.click(screen.getByRole("button", { name: /Tailor this resume to a job/ }));
+    expect(startTailorFrom).toHaveBeenCalledTimes(1);
+    expect(startTailorFrom.mock.calls[0]?.[0]).toContain(sampleGeneration.resume.basics.name);
+  });
+
+  it("shows the notes beside a built resume only", () => {
+    useBuild.setState({ notes: "I made lattes at Blue Bottle." });
+    const { unmount } = setupNoJob("build");
+    expect(screen.getByRole("region", { name: "Your notes" })).toHaveTextContent("Blue Bottle");
+    unmount();
+    setupNoJob("tailor");
+    expect(screen.queryByRole("region", { name: "Your notes" })).not.toBeInTheDocument();
   });
 });
