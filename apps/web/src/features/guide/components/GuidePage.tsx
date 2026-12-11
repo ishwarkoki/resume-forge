@@ -1,5 +1,5 @@
 import { PROVIDERS, type ProviderId } from "@resume-forge/core";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Card, CardTitle } from "@/components/ui/card.tsx";
@@ -91,6 +91,80 @@ function ProviderCard({ entry }: { entry: GuideEntry }) {
   );
 }
 
+const BUILD_STEPS = [
+  ["Notes", "Paste your notes."],
+  ["Sections", "Pick which sections to include. Add a job posting here if you have one."],
+  ["AI key", "Paste a key, or choose Write it myself."],
+  ["Review", "Check what we understood and fix or confirm anything flagged."],
+  ["Editor", "Polish the resume and download it."],
+] as const;
+
+const LINK_CLASS = "font-medium text-accent-700 underline underline-offset-2 dark:text-accent-400";
+
+function BuildFromNotes() {
+  return (
+    <section className="space-y-4" aria-labelledby="build-title" id="build-from-notes">
+      <h2 id="build-title" className="text-xl font-semibold">
+        No resume yet? Build one from your notes
+      </h2>
+      <Card className="space-y-4">
+        <p className="text-sm text-slate-700 dark:text-slate-300">
+          Paste any messy notes: jobs, dates, projects, school, skills and links, in any order. We
+          turn them into a resume you can edit.
+        </p>
+        <ol className="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+          {BUILD_STEPS.map(([name, what], i) => (
+            <li key={name}>
+              <span className="font-medium text-slate-900 dark:text-slate-50">
+                {i + 1}. {name}.
+              </span>{" "}
+              {what}
+            </li>
+          ))}
+        </ol>
+        <div className="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+          <p>
+            <span className="font-medium text-slate-900 dark:text-slate-50">
+              What the AI may do:
+            </span>{" "}
+            reword and organise what is in your notes.
+          </p>
+          <p>
+            <span className="font-medium text-slate-900 dark:text-slate-50">
+              What it may not do:
+            </span>{" "}
+            invent anything. An employer, date, degree or number it cannot find in your notes is
+            left blank and flagged, so you can fix it or confirm it is true.
+          </p>
+        </div>
+        <p className="text-sm text-slate-700 dark:text-slate-300">
+          <span className="font-medium text-slate-900 dark:text-slate-50">
+            Why do I need an AI key for this?
+          </span>{" "}
+          The AI reads and rewords your notes, and your browser talks to the provider directly. See{" "}
+          <a href="#free-title" className={LINK_CLASS}>
+            how to get a key
+          </a>
+          . No key? Choose Write it myself: you get a blank resume with the email, phone and links
+          from your notes, with your notes beside the editor.
+        </p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Aiming at a job? Add the posting on the Sections step to get keyword questions you answer
+          only if true, an ATS keyword panel and a cover letter. Skipped it? You can still use
+          Tailor this resume to a job from the editor.
+        </p>
+        <Link
+          to="/build"
+          className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-accent-700 underline underline-offset-4 dark:text-accent-400"
+        >
+          Build a resume from my notes
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </Card>
+    </section>
+  );
+}
+
 export function GuidePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 animate-rise">
@@ -126,6 +200,8 @@ export function GuidePage() {
           <ProviderCard key={e.id} entry={e} />
         ))}
       </section>
+
+      <BuildFromNotes />
 
       <Card className="space-y-2">
         <CardTitle>Keeping your key safe</CardTitle>

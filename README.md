@@ -13,6 +13,8 @@
 
 Paste or upload your resume, paste the job, answer a few honest questions, then edit the result against a live preview and export a PDF, LaTeX source or JSON. No account, no server, no watermark.
 
+**No resume yet?** Paste your messy notes instead and Resume Forge [builds a first resume from them](#build-a-resume-from-your-notes), with the same rule: nothing is added that your notes do not say.
+
 **Try it now: [resumeforge.ishwarkokkili.com](https://resumeforge.ishwarkokkili.com)**
 
 ## Contents
@@ -20,6 +22,7 @@ Paste or upload your resume, paste the job, answer a few honest questions, then 
 - [Why Resume Forge](#why-resume-forge)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
+- [Build a resume from your notes](#build-a-resume-from-your-notes)
 - [Walkthrough](#walkthrough)
 - [Tips for best results](#tips-for-best-results)
 - [Templates](#templates)
@@ -54,7 +57,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the address Vite prints (usually http://localhost:5173) and follow the six steps below. To host your own copy see [docs/ci-cd.md](docs/ci-cd.md); any static host works.
+Open the address Vite prints (usually http://localhost:5173) and follow the six steps below, or [start from your notes](#build-a-resume-from-your-notes) if you have no resume yet. To host your own copy see [docs/ci-cd.md](docs/ci-cd.md); any static host works.
 
 ## How it works
 
@@ -69,6 +72,94 @@ Open the address Vite prints (usually http://localhost:5173) and follow the six 
 5. **Interview.** It asks about every keyword your resume does not yet show, in at most eight grouped questions. Your answers, and the evidence already in your resume, are the only facts it may use.
 6. **Edit and export.** Fine-tune in the editor against a live preview, then download.
 
+Starting without a resume? The first screen has a **No resume yet? Build one from your notes** link, which swaps steps 1 to 5 for Notes, Sections, AI key and Review, then lands in the same editor. See [Build a resume from your notes](#build-a-resume-from-your-notes).
+
+## Build a resume from your notes
+
+No resume to start from? On the first screen, choose **No resume yet? Build one from your notes** (or open `/build`). You paste what you remember, the AI turns it into resume lines, and you check every fact before anything is drafted. It takes four screens (Notes, Sections, AI key, Review) and ends in the same editor as the tailor flow.
+
+### 1. Open the door
+
+![The first screen with the "No resume yet?" link](docs/images/screens/build-1-door.png)
+
+1. The link sits under the heading of the normal first screen.
+2. Already have a resume? Ignore the link and paste it here, as in [step 1](#1-add-your-resume) of the main walkthrough.
+
+### 2. Paste your notes
+
+![Notes step with an outline inserted](docs/images/screens/build-2-notes.png)
+
+1. Paste anything, in any order: jobs, internships, projects, school, skills, links. Typos, lowercase and half sentences are fine. **Insert an outline** (shown while the box is empty) adds a few headings to fill in, and **See an example** shows what a good note looks like. You need about 50 characters to continue; only the first 24,000 are read.
+2. The privacy line says it plainly: your notes never leave your browser except to the AI provider you choose.
+3. Changed your mind? **Have a resume already? Tailor it instead** switches back to the tailor flow.
+
+Notes can be this rough:
+
+```text
+priya raman, priya.raman@example.com, 555-0142, manchester uk
+data engineer at northwind analytics, manchester, 2021-2025. built etl pipelines in python and sql, 2m rows daily
+did some freelance dashboards for local shops
+bsc computer science eastbridge university 2014-2017
+skills: python, sql, dbt, aws
+```
+
+Put in the numbers and dates you remember. The app never invents them, so a line you leave vague stays vague.
+
+### 3. Choose the sections
+
+![Sections step: starting points, section list and optional job posting](docs/images/screens/build-3-sections.png)
+
+1. Pick the closest starting point. **Student or new grad** puts Education and Projects first and hides the Summary. **Changing careers** leads with Summary and Skills, then Projects. **Experienced** leads with Summary and Experience and hides Projects.
+2. Then adjust: untick a section to hide it, use the arrows to reorder. Once you change a preset the tag reads **Custom**. You can still reorder and hide sections in the editor later. Volunteering and leadership go under Experience, awards under Certifications.
+3. **Aiming at a specific job? (optional)** takes a job posting. Add it for the [keyword check and a cover letter](#with-or-without-a-job-posting); leave it out for a general resume.
+
+### 4. Add your AI key, or skip the AI
+
+![AI key step with Read my notes and Write it myself](docs/images/screens/build-4-key.png)
+
+1. Choose a provider and paste a key, exactly as in [step 3](#3-bring-your-own-ai-key) of the main walkthrough.
+2. **Read my notes** sends your notes (and the job posting, if any) to your provider and nothing else.
+3. No AI key? **Write it myself** opens the editor with a blank resume. Only the email, phone and links that appear in your notes are filled in, and your notes stay beside the form so you can copy from them. No AI call is made.
+
+### 5. Review what the AI understood
+
+![Review step with truth flags and the jump list](docs/images/screens/build-5-review.png)
+
+Before any drafting, the app shows the facts it read from your notes, in editable fields.
+
+1. A count of things to check, and a checklist of links that jump to each entry that still has something open.
+2. Anything the notes do not support is **left blank and flagged**: "We couldn't find 'Self-employed' in your notes, so we left it blank." The same goes for a skill, such as "We removed Kubernetes because your notes don't mention it." Empty fact fields (a missing date, say) are highlighted so you can fill them or choose **Leave blank**.
+3. For each flag you decide. **It's true, keep it** puts the value back, because you know better than the notes. **Keep it blank** (or **Leave it out**) drops it.
+
+Below the entries you may see a few short questions about missing or thin details. With a job posting there is also a list of the posting's keywords you can answer honestly or skip. When you are happy, **Draft my resume** polishes the lines and opens the editor.
+
+**What the AI is and is not allowed to do.** It only rewords. Every employer, title, school, date, degree and number has to come from your notes, and the app checks the result: a reworded line that adds a number, a name or a date your notes do not contain is thrown away and your own wording is kept, with a toast telling you. Employers and dates are never rewritten by the model at all.
+
+### 6. Edit, tailor, export
+
+![The editor for a resume built without a job](docs/images/screens/build-6-editor.png)
+
+This is the same editor as the [main walkthrough](#5-edit-with-a-live-preview), with a few differences when there is no job posting:
+
+1. **Applying somewhere?** Press **Tailor this resume to a job** to continue into the tailor flow with this resume as the starting point. Paste the job, add a key, and you get the interview, keyword check and cover letter from there. If you typed a posting on the Sections step it is carried over.
+2. **Your notes** stay beside the form, so you can check wording against what you actually wrote.
+3. Double-click a line in the preview and the popover offers **Improve this line** instead of "Rewrite for this job", because there is no job to aim at. A rewrite that changes a number, name or date is still discarded.
+
+There is no ATS panel and no Cover letter tab until a job is involved.
+
+#### With or without a job posting
+
+|                  | No job posting                                                 | With a job posting                                                   |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Editor           | Tailor bridge and your notes panel                             | ATS keyword panel, honest gaps and project ideas                     |
+| Cover letter     | None                                                           | A Cover letter tab, drafted from your notes                          |
+| Review           | Facts only                                                     | Facts, plus a short list of the posting's keywords to answer or skip |
+| After the editor | **Tailor this resume to a job** continues into the tailor flow | Already tailored                                                     |
+
+#### One resume at a time
+
+The editor holds one resume. If one is already there, the app warns you before you replace it ("This replaces the resume in your editor. Download it first to keep it.") next to **Write it myself** on the AI key step and again on Review. Export it first with **Download PDF** or `.json`.
+
 ## Walkthrough
 
 Every screenshot below is the real app with a made-up person and a mocked AI reply. The numbered yellow badges match the lists under each image.
@@ -77,7 +168,7 @@ Every screenshot below is the real app with a made-up person and a mocked AI rep
 
 ![Step 1: add your resume](docs/images/screens/step-1-resume.png)
 
-1. Drop a PDF here, or use the button to choose one. Text is extracted in your browser.
+1. Drop a PDF here, or use the button to choose one. Text is extracted in your browser. No resume to upload? The **No resume yet? Build one from your notes** link under the heading [starts from notes instead](#build-a-resume-from-your-notes).
 2. Or paste plain text. This box is exactly what the AI will read, so fix anything that came out garbled.
 3. **Next** moves on once there is enough text to work with.
 4. The progress bar doubles as navigation. Completed steps are clickable, later ones unlock as you go.
@@ -215,12 +306,6 @@ The cover letter has its own tab, uses the same template and colour, and exports
 
 None of these carries a watermark, ever.
 
-### No resume yet? Build one from your notes
-
-On the first screen, choose **No resume yet? Build one from your notes** (or open `/build`). Paste everything in any order: jobs, internships, projects, school, skills, links. Pick a starting point (student, changing careers, experienced), optionally paste a job posting for a keyword check and cover letter, then add your AI key.
-
-The app reads your notes and shows **what it understood** before drafting anything. Anything your notes do not support, such as an employer, a date or a skill, is left blank and flagged; you can fill it in or confirm it is true. Drafting rewords only your own lines, and any line where the AI adds something your notes do not say keeps your wording. No AI key? Choose **Write it myself** for a blank resume with the email, phone and links from your notes. In the editor, **Tailor this resume to a job** continues into the normal flow. Replacing a resume that is already in the editor shows a warning first.
-
 ### Light, dark and phone
 
 The app follows your system theme, with a toggle in the header. It is usable at phone width too.
@@ -237,6 +322,16 @@ The app follows your system theme, with a toggle in the header. It is usable at 
 </table>
 
 ## Tips for best results
+
+<details>
+<summary><b>Write good notes</b></summary>
+
+- Include the facts only you know: where, roughly when, what you built or ran, and any numbers you remember. The app never adds them.
+- A line like "helped with reports" stays vague. Say what you did, for whom, with which tools.
+- Include email, phone and links in the notes; they are picked up for the contact line.
+- Short is fine. A few lines about school and one project is enough to start, and you can add more in the editor.
+
+</details>
 
 <details>
 <summary><b>Paste a good job description</b></summary>
@@ -305,11 +400,11 @@ Every template puts real, selectable text in a simple layout (no text-as-image, 
 </p>
 
 - **No server of ours.** The app is static files. Your browser calls your chosen provider directly. There are no accounts and no analytics.
-- **Your resume and job text** are saved in `localStorage` so a refresh does not lose your work. The trash button in the header wipes everything the app stored.
+- **Your resume, notes and job text** are saved in `localStorage` so a refresh does not lose your work. The trash button in the header wipes everything the app stored.
 - **Your API key** lives in this tab's session storage. It is written to `localStorage` only if you tick **Remember this key on this device**.
-- **What the provider sees:** the resume text, job text and answers needed for each request. Their privacy terms apply to that text, so pick a provider you are comfortable with.
+- **What the provider sees:** the resume text (or, when building, your notes), job text and answers needed for each request. Their privacy terms apply to that text, so pick a provider you are comfortable with.
 - **No watermark, no paywall,** on any export.
-- **Truthfulness is a hard rule: the AI never invents experience.** It drafts only from evidence already in your resume or from what you typed, every draft is shown as a diff with Accept, Reject and Undo, and prompts forbid inventing employers, titles, dates, degrees or metrics. AI rewrites that alter your numbers, names or dates are rejected. Skill gaps are bridged with real projects you build yourself, labelled "(personal project)", never with fake jobs.
+- **Truthfulness is a hard rule: the AI never invents experience.** It drafts only from evidence already in your resume or from what you typed, every draft is shown as a diff with Accept, Reject and Undo, and prompts forbid inventing employers, titles, dates, degrees or metrics. AI rewrites that alter your numbers, names or dates are rejected. Skill gaps are bridged with real projects you build yourself, labelled "(personal project)", never with fake jobs. When you build from notes the same rule holds: the AI only rewords your lines, an employer, date or skill it cannot find in your notes is blanked and flagged for you to confirm, and a reworded line that adds a number, name or date is discarded.
 
 <details>
 <summary>Security details for the curious</summary>
@@ -338,6 +433,27 @@ Free tiers are small. Resume Forge already waits and retries briefly; if the mes
 <summary><b>"Could not reach the provider" or a CORS error</b></summary>
 
 Resume Forge calls provider APIs straight from your browser, so the five built-in providers are the ones that allow this. Check your connection and that no ad blocker, VPN or corporate proxy is blocking the provider's domain. A self-hosted copy served with a different Content-Security-Policy may block these calls; keep the `connect-src` list from [`_headers`](apps/web/public/_headers).
+
+</details>
+
+<details>
+<summary><b>Do I need an existing resume?</b></summary>
+
+No. Choose **No resume yet? Build one from your notes** on the first screen, paste whatever you remember, and [build one](#build-a-resume-from-your-notes). If you have no AI key either, **Write it myself** gives you a blank resume with your contact details filled in.
+
+</details>
+
+<details>
+<summary><b>Why did the app leave something blank, with "We couldn't find ... in your notes"?</b></summary>
+
+The AI proposed an employer, date or skill that your notes do not contain, so it was removed instead of trusted. If it is true, press **It's true, keep it** and it goes back. If not, **Keep it blank** (or **Leave it out**). Adding the detail to your notes and reading them again also works.
+
+</details>
+
+<details>
+<summary><b>Will building from notes overwrite the resume I already have?</b></summary>
+
+Yes: the editor holds one resume. The app shows a warning next to **Write it myself** on the AI key step and on Review before it replaces it. Download your current PDF or `.json` first.
 
 </details>
 
